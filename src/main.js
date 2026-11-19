@@ -32,11 +32,11 @@ console.log(pieces);
 //* Controls
 
 const controls = new OrbitControls( camera, renderer.domElement );
-camera.position.set(0, 0, -1.5);
+camera.position.set(0, 0, -1.25);
 controls.enableDamping = true;
 controls.enablePan = false;
-controls.maxDistance = 1.5;
-controls.minDistance = 1;
+controls.maxDistance = 1.25;
+controls.minDistance = 0.75;
 
 //* Picking pieces
 const raycaster = new THREE.Raycaster();
