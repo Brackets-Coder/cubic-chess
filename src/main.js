@@ -7,11 +7,10 @@ import { generateBoard } from '/src/generate-board.js';
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera( 90, window.innerWidth / window.innerHeight, 0.001, 1000 );
 
-scene.background = new THREE.Color(0x000000)
+scene.background = new THREE.Color(0x222222)
 
 const renderer = new THREE.WebGPURenderer({ antialias: true }); 
 renderer.setPixelRatio( window.devicePixelRatio );
-renderer.setAnimationLoop( animate );
 renderer.setSize( window.innerWidth, window.innerHeight );
 renderer.shadowMap.enabled = false;
 document.body.appendChild(renderer.domElement)
@@ -27,9 +26,8 @@ const ambient = new THREE.AmbientLight();
 ambient.intensity = 1;
 scene.add(ambient);
 
-generateBoard(scene);
-
-console.log(scene.children)
+const pieces = await generateBoard(scene);
+console.log(pieces);
 
 //* Controls
 
@@ -39,6 +37,12 @@ controls.enableDamping = true;
 controls.enablePan = false;
 controls.maxDistance = 1.5;
 controls.minDistance = 1;
+
+//* Picking pieces
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null;
+const hoverMaterial = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x00ff00) })
 
 //* Render
 
@@ -51,7 +55,23 @@ function onWindowResize() {
   renderer.setSize( window.innerWidth, window.innerHeight );
 }
 
+window.addEventListener("pointermove", (e) => {
+  mouse.x = (e.clientX / innerWidth) * 2 - 1;
+  mouse.y = -(e.clientY / innerHeight) * 2 + 1;
+});
+
+renderer.setAnimationLoop( animate );
+
 function animate() {
+  raycaster.setFromCamera(mouse, camera);
+  const hit = raycaster.intersectObjects(pieces, false)[0]?.object ?? null;
+
+  if (hit !== hovered) {
+    if (hovered) hovered.material = hovered.userData.orgMat;
+    if (hit) hit.material = hoverMaterial;
+    hovered = hit;
+  }
+
   controls.update();
-  renderer.render( scene, camera )
+  renderer.render(scene, camera);
 }
