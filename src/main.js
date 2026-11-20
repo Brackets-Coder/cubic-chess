@@ -37,13 +37,13 @@ camera.position.set(0, 0, -1.25);
 controls.enableDamping = true;
 controls.enablePan = false;
 controls.maxDistance = 1.25;
-controls.minDistance = 0.75;
+controls.minDistance = 1;
 
 //* Picking pieces
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
-let hovered = null;
-const hoverMaterial = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x00ff00) })
+const selectedMaterial = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x00ff00) });
+let selected = null;
 
 //* Render
 
@@ -56,23 +56,34 @@ function onWindowResize() {
   renderer.setSize( window.innerWidth, window.innerHeight );
 }
 
-window.addEventListener("pointermove", (e) => {
+function setSelected(mesh) {
+  // when the object clicked is already selected, deselect it
+  if (mesh == selected) {
+    mesh.material = mesh.userData.orgMat;
+    selected = null;
+    return;
+  }
+
+  if (selected) selected.material = selected.userData.orgMat;
+  if (mesh) mesh.material = selectedMaterial;
+  selected = mesh;
+
+  // TODO: Generate move helpers.
+}
+
+window.addEventListener("pointerup", (e) => {
   mouse.x = (e.clientX / innerWidth) * 2 - 1;
   mouse.y = -(e.clientY / innerHeight) * 2 + 1;
+
+  raycaster.setFromCamera(mouse, camera);
+  const hit = raycaster.intersectObjects(playerSideLight ? piecesLight : piecesDark, false)[0]?.object ?? null;
+
+  if (hit) setSelected(hit);
 });
 
 renderer.setAnimationLoop( animate );
 
 function animate() {
-  raycaster.setFromCamera(mouse, camera);
-  const hit = raycaster.intersectObjects(playerSideLight ? piecesLight : piecesDark, false)[0]?.object ?? null;
-
-  if (hit !== hovered) {
-    if (hovered) hovered.material = hovered.userData.orgMat;
-    if (hit) hit.material = hoverMaterial;
-    hovered = hit;
-  }
-
   controls.update();
   renderer.render(scene, camera);
 }
