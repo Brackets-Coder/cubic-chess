@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { OBJLoader } from 'three/addons/loaders/OBJLoader.js'
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 
 function addPawn(template, i, scene, pieces, type) {
   const p = template.clone();
@@ -45,10 +45,10 @@ export async function generateBoard(scene) {
   });
 
   pawn.position.x = 0.5 - 1 / 16;
-  pawn.position.y = -0.5 + 3 / 16;
+  pawn.position.y = -0.5 + 1 / 8;
   pawn.position.z = (-0.5 + (1 / 8)) + 1 / 16;
 
-  for (let i = 1; i < 9; i++) addPawn(pawn, i, scene, piecesLight, "pawnLight");
+  for (let i = 1; i < 9; i++) addPawn(pawn, i, scene, piecesLight, "pawn");
 
   //* Pawns Dark
   pawn.traverse((child) => {
@@ -56,10 +56,10 @@ export async function generateBoard(scene) {
   });
   
   pawn.position.x = 0.5 - 1 / 16;
-  pawn.position.y = 0.5 - 3 / 16;
+  pawn.position.y = 0.5 - 2 / 8;
   pawn.position.z = (0.5 - (1 / 8)) - 1 / 16;
 
-  for (let i = 1; i < 9; i++) addPawn(pawn, i, scene, piecesDark, "pawnDark");
+  for (let i = 1; i < 9; i++) addPawn(pawn, i, scene, piecesDark, "pawn");
 
   //* Core pieces
 
@@ -73,7 +73,7 @@ export async function generateBoard(scene) {
     if (child.isMesh) {
       child.material = new THREE.MeshStandardMaterial();
       child.userData.orgMat = child.material;
-      child.userData.type = "kingLight";
+      child.userData.type = "king";
       piecesLight.push(child);
     }
   });
@@ -88,7 +88,7 @@ export async function generateBoard(scene) {
     if (child.isMesh) {
       child.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x222222) });
       child.userData.orgMat = child.material;
-      child.userData.type = "kingDark";
+      child.userData.type = "king";
       piecesDark.push(child);
     }
   });
@@ -107,7 +107,7 @@ export async function generateBoard(scene) {
     if (child.isMesh) {
       child.material = new THREE.MeshStandardMaterial();
       child.userData.orgMat = child.material;
-      child.userData.type = "queenLight";
+      child.userData.type = "queen";
       piecesLight.push(child);
     }
   });
@@ -122,7 +122,7 @@ export async function generateBoard(scene) {
     if (child.isMesh) {
       child.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x222222) });
       child.userData.orgMat = child.material;
-      child.userData.type = "queenDark";
+      child.userData.type = "queen";
       piecesDark.push(child);
     }
   });
@@ -136,6 +136,72 @@ export async function generateBoard(scene) {
   // Bishops
 
   // Rooks
+
+  const rook = await loader.loadAsync( 'resources/meshes/rook.obj' );
+  rook.position.x = 0.5 - 1/16;
+  rook.position.y = -0.5 + 1/16 - 0.01;
+  rook.position.z = -0.5 + 1/16;
+
+  const rookLight1 = rook.clone();
+
+  rookLight1.traverse((child) => {
+    if (child.isMesh) {
+      child.material = new THREE.MeshStandardMaterial();
+      child.userData.orgMat = child.material;
+      child.userData.type = "rook";
+      piecesLight.push(child);
+    }
+  });
+
+  scene.add(rookLight1);
+
+  const rookLight2 = rook.clone();
+
+  rookLight2.traverse((child) => {
+    if (child.isMesh) {
+      child.material = new THREE.MeshStandardMaterial();
+      child.userData.orgMat = child.material;
+      child.userData.type = "rook";
+      piecesLight.push(child);
+    }
+  });
+
+  rookLight2.position.x = -0.5 + 1/16;
+
+  scene.add(rookLight2);
+
+  // Dark Rooks
+
+  rook.position.y = 0.5 - 1/16 - 0.01;
+  rook.position.z = 0.5 - 1/16;
+
+  const rookDark1 = rook.clone();
+
+  rookDark1.traverse((child) => {
+    if (child.isMesh) {
+      child.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x222222) });
+      child.userData.orgMat = child.material;
+      child.userData.type = "rook";
+      piecesDark.push(child);
+    }
+  });
+
+  scene.add(rookDark1);
+
+  const rookDark2 = rook.clone();
+
+  rookDark2.traverse((child) => {
+    if (child.isMesh) {
+      child.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x222222) });
+      child.userData.orgMat = child.material;
+      child.userData.type = "rook";
+      piecesDark.push(child);
+    }
+  });
+
+  rookDark2.position.x = -0.5 + 1/16;
+
+  scene.add(rookDark2);
 
   return { piecesLight, piecesDark };
 }
