@@ -18,7 +18,8 @@ function addPawn(template, i, scene, pieces, type) {
 }
 
 export async function generateBoard(scene) {
-  const pieces = [];
+  const piecesLight = [];
+  const piecesDark = []
 
   //* Lattice vertical
   for (let i = 0; i < 9; i++) {
@@ -47,7 +48,7 @@ export async function generateBoard(scene) {
   pawn.position.y = -0.5 + 3 / 16;
   pawn.position.z = (-0.5 + (1 / 8)) + 1 / 16;
 
-  for (let i = 1; i < 9; i++) addPawn(pawn, i, scene, pieces, "pawnLight");
+  for (let i = 1; i < 9; i++) addPawn(pawn, i, scene, piecesLight, "pawnLight");
 
   //* Pawns Dark
   pawn.traverse((child) => {
@@ -58,7 +59,7 @@ export async function generateBoard(scene) {
   pawn.position.y = 0.5 - 3 / 16;
   pawn.position.z = (0.5 - (1 / 8)) - 1 / 16;
 
-  for (let i = 1; i < 9; i++) addPawn(pawn, i, scene, pieces, "pawnDark");
+  for (let i = 1; i < 9; i++) addPawn(pawn, i, scene, piecesDark, "pawnDark");
 
   //* Core pieces
 
@@ -66,7 +67,6 @@ export async function generateBoard(scene) {
 
   const king = await loader.loadAsync( 'resources/meshes/king.obj' );
   king.position.x = 0.5 - (1 / 16) - (4 / 8);
-  king.scale.set(0.1, 0.1, 0.1);
 
   const kingLight = king.clone();
   kingLight.traverse((child) => {
@@ -74,11 +74,11 @@ export async function generateBoard(scene) {
       child.material = new THREE.MeshStandardMaterial();
       child.userData.orgMat = child.material;
       child.userData.type = "kingLight";
-      pieces.push(child);
+      piecesLight.push(child);
     }
   });
 
-  kingLight.position.y = -0.5 + 1 / 16;
+  kingLight.position.y = -0.5 + 1 / 16 - 0.01;
   kingLight.position.z = -0.5 + 1 / 16;
   scene.add(kingLight);
 
@@ -89,11 +89,11 @@ export async function generateBoard(scene) {
       child.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x222222) });
       child.userData.orgMat = child.material;
       child.userData.type = "kingDark";
-      pieces.push(child);
+      piecesDark.push(child);
     }
   });
 
-  kingDark.position.y = 0.5 - 1 / 16;
+  kingDark.position.y = 0.5 - 1 / 16 - 0.01;
   kingDark.position.z = 0.5 - 1 / 16;
   scene.add(kingDark);
   
@@ -101,7 +101,6 @@ export async function generateBoard(scene) {
 
   const queen = await loader.loadAsync( 'resources/meshes/queen.obj' ); 
   queen.position.x = 0.5 - (1 / 16) - (3 / 8);
-  queen.scale.set(0.1, 0.1, 0.1);
 
   const queenLight = queen.clone();
   queenLight.traverse((child) => {
@@ -109,11 +108,11 @@ export async function generateBoard(scene) {
       child.material = new THREE.MeshStandardMaterial();
       child.userData.orgMat = child.material;
       child.userData.type = "queenLight";
-      pieces.push(child);
+      piecesLight.push(child);
     }
   });
 
-  queenLight.position.y = -0.5 + 1 / 16;
+  queenLight.position.y = -0.5 + 1 / 16 - 0.01;
   queenLight.position.z = -0.5 + 1 / 16;
   scene.add(queenLight);
 
@@ -124,11 +123,11 @@ export async function generateBoard(scene) {
       child.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x222222) });
       child.userData.orgMat = child.material;
       child.userData.type = "queenDark";
-      pieces.push(child);
+      piecesDark.push(child);
     }
   });
 
-  queenDark.position.y = 0.5 - 1 / 16;
+  queenDark.position.y = 0.5 - 1 / 16 - 0.01;
   queenDark.position.z = 0.5 - 1 / 16;
   scene.add(queenDark);
 
@@ -138,5 +137,5 @@ export async function generateBoard(scene) {
 
   // Rooks
 
-  return pieces;
+  return { piecesLight, piecesDark };
 }

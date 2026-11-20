@@ -4,6 +4,8 @@ import { generateBoard } from '/src/generate-board.js';
 
 //* Setup
 
+const playerSideLight = true;
+
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera( 90, window.innerWidth / window.innerHeight, 0.001, 1000 );
 
@@ -13,7 +15,7 @@ const renderer = new THREE.WebGPURenderer({ antialias: true });
 renderer.setPixelRatio( window.devicePixelRatio );
 renderer.setSize( window.innerWidth, window.innerHeight );
 renderer.shadowMap.enabled = false;
-document.body.appendChild(renderer.domElement)
+document.body.appendChild(renderer.domElement);
 
 //* Scene
 
@@ -26,8 +28,7 @@ const ambient = new THREE.AmbientLight();
 ambient.intensity = 1;
 scene.add(ambient);
 
-const pieces = await generateBoard(scene);
-console.log(pieces);
+const { piecesLight, piecesDark } = await generateBoard(scene);
 
 //* Controls
 
@@ -42,7 +43,7 @@ controls.minDistance = 0.75;
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 let hovered = null;
-const hoverMaterial = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x00ff00) })
+const hoverMaterial = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x00ff00) })
 
 //* Render
 
@@ -64,7 +65,7 @@ renderer.setAnimationLoop( animate );
 
 function animate() {
   raycaster.setFromCamera(mouse, camera);
-  const hit = raycaster.intersectObjects(pieces, false)[0]?.object ?? null;
+  const hit = raycaster.intersectObjects(playerSideLight ? piecesLight : piecesDark, false)[0]?.object ?? null;
 
   if (hit !== hovered) {
     if (hovered) hovered.material = hovered.userData.orgMat;
