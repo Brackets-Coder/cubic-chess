@@ -1,7 +1,7 @@
 // Generate visual helpers to show where the selected piece can move.
 import * as THREE from 'three/webgpu';
 
-const helpers = [];
+export const helpers = [];
 
 function placeHelper(scene, {x, y, z}) {
   const geometry = new THREE.SphereGeometry(1/32)
@@ -35,7 +35,7 @@ export function generateRookHelpers(scene, rook) {
 
   // TODO: if a loop hits an occupied cell in any direction, stop it.
 
-  for (let i = -7; i < 7; i++) {
+  for (let i = -7; i < 8; i++) {
     if (i == 0) continue;
 
     let location = {

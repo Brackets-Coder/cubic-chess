@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateBoard } from './generate-board.js';
-import { clearHelpers, generateRookHelpers } from './move-helpers.js';
+import { clearHelpers, generateRookHelpers, helpers } from './move-helpers.js';
 
 //* Setup
 
@@ -76,14 +76,35 @@ function setSelected(mesh) {
   }
 }
 
+let pointerDown = {x: 0, y: 0};
+
+window.addEventListener("pointerdown", (e) => {
+  pointerDown.x = e.clientX;
+  pointerDown.y = e.clientY;
+});
+
 window.addEventListener("pointerup", (e) => {
+  if (Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y) > 5) return;
+
   mouse.x = (e.clientX / innerWidth) * 2 - 1;
   mouse.y = -(e.clientY / innerHeight) * 2 + 1;
 
   raycaster.setFromCamera(mouse, camera);
-  const hit = raycaster.intersectObjects(playerSideLight ? piecesLight : piecesDark, false)[0]?.object ?? null;
+  let hit = raycaster.intersectObjects(playerSideLight ? piecesLight : piecesDark, false)[0]?.object ?? null;
 
   if (hit) setSelected(hit);
+
+  // if not a piece, check to see if a move helper was clicked.
+
+  hit = raycaster.intersectObjects(helpers, false)[0]?.object ?? null;
+  
+  if (hit) {
+    const target = hit.getWorldPosition(new THREE.Vector3());
+    selected.parent.worldToLocal(target);
+    selected.position.copy(target);
+    selected.position.y -= 0.01;
+    setSelected(hit);
+  }
 });
 
 renderer.setAnimationLoop( animate );
