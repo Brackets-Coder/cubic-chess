@@ -12,7 +12,7 @@ const camera = new THREE.PerspectiveCamera( 90, window.innerWidth / window.inner
 
 scene.background = new THREE.Color(0x222222)
 
-const renderer = new THREE.WebGPURenderer({ antialias: true }); 
+const renderer = new THREE.WebGPURenderer({ antialias: true, logarithmicDepthBuffer: true }); 
 renderer.setPixelRatio( window.devicePixelRatio );
 renderer.setSize( window.innerWidth, window.innerHeight );
 renderer.shadowMap.enabled = false;
@@ -59,10 +59,11 @@ function onWindowResize() {
 
 function setSelected(mesh) {
   // when the object clicked is already selected, deselect it
+  clearHelpers(scene);
+
   if (mesh == selected) {
     mesh.material = mesh.userData.orgMat;
     selected = null;
-    clearHelpers(scene);
     return;
   }
 

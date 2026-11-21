@@ -4,7 +4,7 @@ import * as THREE from 'three/webgpu';
 const helpers = [];
 
 function placeHelper(scene, {x, y, z}) {
-  const geometry = new THREE.BoxGeometry(1/8, 1/8, 1/8, 1, 1, 1);
+  const geometry = new THREE.SphereGeometry(1/32)
   const material = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x00ff00), transparent: true, opacity: 0.5 });
   const mesh = new THREE.Mesh(geometry, material);
 
@@ -19,19 +19,50 @@ export function clearHelpers(scene) {
   });
 }
 
+function clipHelpers(scene) {
+  // remove helpers outside the grid
+
+  helpers.forEach((e) => {
+    const p = e.getWorldPosition(new THREE.Vector3);
+    const insideGrid = Math.abs(p.x) <= 0.5 && Math.abs(p.y) <= 0.5 && Math.abs(p.z) <= 0.5;
+
+    if (!insideGrid) scene.remove(e);
+  });
+}
+
 export function generateRookHelpers(scene, rook) {
   const position = rook.getWorldPosition(new THREE.Vector3());
 
-  // x axis
-  for (let i = -8; i < 16, i++;) {
-    const location = {
+  // TODO: if a loop hits an occupied cell in any direction, stop it.
+
+  for (let i = -7; i < 7; i++) {
+    if (i == 0) continue;
+
+    let location = {
       x: position.x - (i * 1/8),
       y: position.y + 0.01,
       z: position.z,
     }
 
     placeHelper(scene, location);
-  }
 
-  // y axis
+    location = {
+      x: position.x,
+      y: position.y - (i * 1/8) + 0.01,
+      z: position.z,
+    }
+
+    placeHelper(scene, location);
+
+    location = {
+      x: position.x,
+      y: position.y + 0.01,
+      z: position.z - (i * 1/8),
+    }
+
+    placeHelper(scene, location);
+
+
+    clipHelpers(scene);
+  }
 }
