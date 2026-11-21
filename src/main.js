@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { generateBoard } from '/src/generate-board.js';
+import { generateBoard } from './generate-board.js';
+import { clearHelpers, generateRookHelpers } from './move-helpers.js';
 
 //* Setup
 
@@ -61,6 +62,7 @@ function setSelected(mesh) {
   if (mesh == selected) {
     mesh.material = mesh.userData.orgMat;
     selected = null;
+    clearHelpers(scene);
     return;
   }
 
@@ -68,7 +70,9 @@ function setSelected(mesh) {
   if (mesh) mesh.material = selectedMaterial;
   selected = mesh;
 
-  // TODO: Generate move helpers.
+  if (selected.userData.type == "rook") {
+    generateRookHelpers(scene, selected);
+  }
 }
 
 window.addEventListener("pointerup", (e) => {

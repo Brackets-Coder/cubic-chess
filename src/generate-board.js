@@ -1,207 +1,96 @@
 import * as THREE from 'three/webgpu';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 
-function addPawn(template, i, scene, pieces, type) {
-  const p = template.clone();
-  p.position.x = (0.5 - i / 8) + (1 / 16);
-  p.traverse((child) => {
-    if (child.isMesh) {
-      child.userData = {
-        orgMat: child.material,
-        type: type
-      };
+const GRID_DIVISIONS = 8;
+const SQUARE = 1 / GRID_DIVISIONS;
 
-      pieces.push(child);
-    }
+// File (column) index 0..7 -> x position. Matches the original offsets.
+const fileX = (f) => 0.5 - 1 / 16 - f * SQUARE;
+
+// Per-side placement and color. Values preserved from the original.
+const SIDES = {
+  light: {
+    color: null, // default MeshStandardMaterial (white)
+    backY: -0.5 + 1 / 16 - 0.01,
+    backZ: -0.5 + 1 / 16,
+    pawnY: -0.5 + 1 / 8,
+    pawnZ: -0.5 + 1 / 8 + 1 / 16,
+  },
+  dark: {
+    color: 0x222222,
+    backY: 0.5 - 1 / 16 - 0.01,
+    backZ: 0.5 - 1 / 16,
+    pawnY: 0.5 - 2 / 8,
+    pawnZ: 0.5 - 1 / 8 - 1 / 16,
+  },
+};
+
+// Back-rank pieces: type -> file indices. Add knight/bishop once meshes exist.
+const BACK_RANK = {
+  rook: [0, 7],
+  // knight: [1, 6],
+  // bishop: [2, 5],
+  queen: [3],
+  king: [4],
+};
+
+function addLattice(scene) {
+  for (let i = 0; i <= GRID_DIVISIONS; i++) {
+    // Stacked along Y
+    const gy = new THREE.GridHelper(1, GRID_DIVISIONS);
+    gy.position.setY(-0.5 + i * SQUARE);
+    scene.add(gy);
+
+    // Stacked along X
+    const gx = new THREE.GridHelper(1, GRID_DIVISIONS);
+    gx.rotation.set(0, 0, Math.PI / 2);
+    gx.position.setX(-0.5 + i * SQUARE);
+    scene.add(gx);
+  }
+}
+
+function spawn(template, material, type, x, y, z, scene, bucket) {
+  const obj = template.clone();
+  obj.position.set(x, y, z);
+  obj.traverse((child) => {
+    if (!child.isMesh) return;
+    child.material = material;
+    child.userData.orgMat = material;
+    child.userData.type = type;
+    bucket.push(child);
   });
-  scene.add(p);
+  scene.add(obj);
 }
 
 export async function generateBoard(scene) {
-  const piecesLight = [];
-  const piecesDark = []
-
-  //* Lattice vertical
-  for (let i = 0; i < 9; i++) {
-    const grid = new THREE.GridHelper(1, 8);
-    grid.position.setY(-0.5 + (i / 8));
-    scene.add(grid);
-  }
-
-  //* Lattice horizontal
-  for (let i = 0; i < 9; i++) {
-    const grid = new THREE.GridHelper(1, 8);
-    grid.rotation.set(0, 0, Math.PI / 2);
-    grid.position.setX(-0.5 + (i / 8));
-    scene.add(grid);
-  }
+  addLattice(scene);
 
   const loader = new OBJLoader();
+  const types = ['pawn', ...Object.keys(BACK_RANK)];
+  const models = Object.fromEntries(
+    await Promise.all(
+      types.map(async (t) => [t, await loader.loadAsync(`resources/meshes/${t}.obj`)])
+    )
+  );
 
-  //* Pawns Light
-  let pawn = await loader.loadAsync( 'resources/meshes/pawn.obj' );
-  pawn.traverse((child) => {
-    if (child.isMesh) child.material = new THREE.MeshStandardMaterial();
-  });
+  const pieces = { light: [], dark: [] };
 
-  pawn.position.x = 0.5 - 1 / 16;
-  pawn.position.y = -0.5 + 1 / 8;
-  pawn.position.z = (-0.5 + (1 / 8)) + 1 / 16;
+  for (const [side, cfg] of Object.entries(SIDES)) {
+    const material = new THREE.MeshStandardMaterial(
+      cfg.color === null ? {} : { color: new THREE.Color(cfg.color) }
+    );
+    const bucket = pieces[side];
 
-  for (let i = 1; i < 9; i++) addPawn(pawn, i, scene, piecesLight, "pawn");
-
-  //* Pawns Dark
-  pawn.traverse((child) => {
-    if (child.isMesh) child.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x222222) });
-  });
-  
-  pawn.position.x = 0.5 - 1 / 16;
-  pawn.position.y = 0.5 - 2 / 8;
-  pawn.position.z = (0.5 - (1 / 8)) - 1 / 16;
-
-  for (let i = 1; i < 9; i++) addPawn(pawn, i, scene, piecesDark, "pawn");
-
-  //* Core pieces
-
-  //* Kings
-
-  const king = await loader.loadAsync( 'resources/meshes/king.obj' );
-  king.position.x = 0.5 - (1 / 16) - (4 / 8);
-
-  const kingLight = king.clone();
-  kingLight.traverse((child) => {
-    if (child.isMesh) {
-      child.material = new THREE.MeshStandardMaterial();
-      child.userData.orgMat = child.material;
-      child.userData.type = "king";
-      piecesLight.push(child);
+    for (let f = 0; f < GRID_DIVISIONS; f++) {
+      spawn(models.pawn, material, 'pawn', fileX(f), cfg.pawnY, cfg.pawnZ, scene, bucket);
     }
-  });
 
-  kingLight.position.y = -0.5 + 1 / 16 - 0.01;
-  kingLight.position.z = -0.5 + 1 / 16;
-  scene.add(kingLight);
-
-  const kingDark = king.clone();
-
-  kingDark.traverse((child) => {
-    if (child.isMesh) {
-      child.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x222222) });
-      child.userData.orgMat = child.material;
-      child.userData.type = "king";
-      piecesDark.push(child);
+    for (const [type, files] of Object.entries(BACK_RANK)) {
+      for (const f of files) {
+        spawn(models[type], material, type, fileX(f), cfg.backY, cfg.backZ, scene, bucket);
+      }
     }
-  });
+  }
 
-  kingDark.position.y = 0.5 - 1 / 16 - 0.01;
-  kingDark.position.z = 0.5 - 1 / 16;
-  scene.add(kingDark);
-  
-  //* Queens
-
-  const queen = await loader.loadAsync( 'resources/meshes/queen.obj' ); 
-  queen.position.x = 0.5 - (1 / 16) - (3 / 8);
-
-  const queenLight = queen.clone();
-  queenLight.traverse((child) => {
-    if (child.isMesh) {
-      child.material = new THREE.MeshStandardMaterial();
-      child.userData.orgMat = child.material;
-      child.userData.type = "queen";
-      piecesLight.push(child);
-    }
-  });
-
-  queenLight.position.y = -0.5 + 1 / 16 - 0.01;
-  queenLight.position.z = -0.5 + 1 / 16;
-  scene.add(queenLight);
-
-  const queenDark = queen.clone();
-
-  queenDark.traverse((child) => {
-    if (child.isMesh) {
-      child.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x222222) });
-      child.userData.orgMat = child.material;
-      child.userData.type = "queen";
-      piecesDark.push(child);
-    }
-  });
-
-  queenDark.position.y = 0.5 - 1 / 16 - 0.01;
-  queenDark.position.z = 0.5 - 1 / 16;
-  scene.add(queenDark);
-
-  // Knights
-  
-  // Bishops
-
-  // Rooks
-
-  const rook = await loader.loadAsync( 'resources/meshes/rook.obj' );
-  rook.position.x = 0.5 - 1/16;
-  rook.position.y = -0.5 + 1/16 - 0.01;
-  rook.position.z = -0.5 + 1/16;
-
-  const rookLight1 = rook.clone();
-
-  rookLight1.traverse((child) => {
-    if (child.isMesh) {
-      child.material = new THREE.MeshStandardMaterial();
-      child.userData.orgMat = child.material;
-      child.userData.type = "rook";
-      piecesLight.push(child);
-    }
-  });
-
-  scene.add(rookLight1);
-
-  const rookLight2 = rook.clone();
-
-  rookLight2.traverse((child) => {
-    if (child.isMesh) {
-      child.material = new THREE.MeshStandardMaterial();
-      child.userData.orgMat = child.material;
-      child.userData.type = "rook";
-      piecesLight.push(child);
-    }
-  });
-
-  rookLight2.position.x = -0.5 + 1/16;
-
-  scene.add(rookLight2);
-
-  // Dark Rooks
-
-  rook.position.y = 0.5 - 1/16 - 0.01;
-  rook.position.z = 0.5 - 1/16;
-
-  const rookDark1 = rook.clone();
-
-  rookDark1.traverse((child) => {
-    if (child.isMesh) {
-      child.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x222222) });
-      child.userData.orgMat = child.material;
-      child.userData.type = "rook";
-      piecesDark.push(child);
-    }
-  });
-
-  scene.add(rookDark1);
-
-  const rookDark2 = rook.clone();
-
-  rookDark2.traverse((child) => {
-    if (child.isMesh) {
-      child.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x222222) });
-      child.userData.orgMat = child.material;
-      child.userData.type = "rook";
-      piecesDark.push(child);
-    }
-  });
-
-  rookDark2.position.x = -0.5 + 1/16;
-
-  scene.add(rookDark2);
-
-  return { piecesLight, piecesDark };
+  return { piecesLight: pieces.light, piecesDark: pieces.dark };
 }
