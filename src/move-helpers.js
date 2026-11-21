@@ -3,9 +3,9 @@ import * as THREE from 'three/webgpu';
 
 export let helpers = [];
 
-function placeHelper(scene, {x, y, z}) {
+function placeHelper(scene, {x, y, z}, color) {
   const geometry = new THREE.SphereGeometry(1/32)
-  const material = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x00ff00), transparent: true, opacity: 0.25 });
+  const material = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.25 });
   const mesh = new THREE.Mesh(geometry, material);
 
   mesh.position.set(x, y, z);
@@ -40,10 +40,67 @@ export function generateRookHelpers(scene, rook) {
       if (i == 0) continue;
 
       const location = {x: position.x, y: position.y, z: position.z}
-      location[axis] += i/8
-      location.y += 0.01
+      location[axis] += i/8;
+      location.y += 0.01;
 
-      placeHelper(scene, location);
+      placeHelper(scene, location, new THREE.Color(0x00ff00));
+    }
+  }
+
+  clipHelpers(scene);
+}
+
+export function generateQueenHelpers(scene, queen) {
+  const position = queen.getWorldPosition(new THREE.Vector3());
+
+  // straight lines
+  for (const axis of ['x', 'y', 'z']) {
+
+    for (let i = -7; i < 8; i++) {
+      if (i == 0) continue;
+
+      const location = {x: position.x, y: position.y, z: position.z}
+      location[axis] += i/8;
+      location.y += 0.01;
+
+      placeHelper(scene, location, new THREE.Color(0xff0000));
+    }
+  }
+
+  // straight diagonals
+  const pairs = [['x', 'y'], ['x', 'z'], ['y', 'z']];
+
+  for (const [a, b] of pairs) {
+    for (let i = -7; i < 8; i++) {
+      if (i == 0) continue;
+
+      for (const sign of [-1, 1]) {
+        const location = {x: position.x, y: position.y, z: position.z}
+        location[a] += i / 8;
+        location[b] += (sign * i) / 8;
+        location.y += 0.01;
+
+        placeHelper(scene, location, new THREE.Color(0x00ff00));
+      }
+    }
+  }
+
+  // spatial diagonals
+  const triplets = [['x', 'y', 'z'], ['x', 'z', 'y'], ['y', 'z', 'x']];
+
+  for (const [a, b, c] of triplets) {
+    for (let i = -7; i < 8; i++) {
+      if (i == 0) continue;
+
+      for (const sign of [-1, 1]) {
+        const location = {x: position.x, y: position.y, z: position.z}
+        location[a] += i/8;
+        location[b] += i/8;
+        location[c] += (sign * i) / 8;
+        location.y += 0.01;
+
+        placeHelper(scene, location, new THREE.Color(0x0000ff));
+      }
     }
   }
 

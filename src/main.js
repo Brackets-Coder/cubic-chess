@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateBoard } from './generate-board.js';
-import { clearHelpers, generateRookHelpers, helpers } from './move-helpers.js';
+import { clearHelpers, generateQueenHelpers, generateRookHelpers, helpers } from './move-helpers.js';
 
 //* Setup
 
@@ -47,6 +47,11 @@ const selectedMaterial = new THREE.MeshStandardMaterial({ color: new THREE.Color
 let selected = null;
 let hoveredHelper = null;
 
+const helperFunctions = {
+  "rook": generateRookHelpers,
+  "queen": generateQueenHelpers,
+}
+
 //* Render
 
 window.addEventListener("resize", onWindowResize);
@@ -72,9 +77,7 @@ function setSelected(mesh) {
   if (mesh) mesh.material = selectedMaterial;
   selected = mesh;
 
-  if (selected.userData.type == "rook") {
-    generateRookHelpers(scene, selected);
-  }
+  helperFunctions[selected.userData.type](scene, selected);
 }
 
 let pointerDown = {x: 0, y: 0};
