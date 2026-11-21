@@ -1,7 +1,7 @@
 // Generate visual helpers to show where the selected piece can move.
 import * as THREE from 'three/webgpu';
 
-export const helpers = [];
+export let helpers = [];
 
 function placeHelper(scene, {x, y, z}) {
   const geometry = new THREE.SphereGeometry(1/32)
@@ -17,16 +17,17 @@ export function clearHelpers(scene) {
   helpers.forEach(e => {
     scene.remove(e);
   });
+
+  helpers.length = 0;
 }
 
 function clipHelpers(scene) {
-  // remove helpers outside the grid
+  helpers = helpers.filter((e) => {
+    const p = e.getWorldPosition(new THREE.Vector3());
+    const inside = Math.abs(p.x) <= 0.5 && Math.abs(p.y) <= 0.5 && Math.abs(p.z) <= 0.5;
 
-  helpers.forEach((e) => {
-    const p = e.getWorldPosition(new THREE.Vector3);
-    const insideGrid = Math.abs(p.x) <= 0.5 && Math.abs(p.y) <= 0.5 && Math.abs(p.z) <= 0.5;
-
-    if (!insideGrid) scene.remove(e);
+    if (!inside) scene.remove(e);
+    return inside;
   });
 }
 

@@ -45,6 +45,7 @@ const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 const selectedMaterial = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x00ff00) });
 let selected = null;
+let hoveredHelper = null;
 
 //* Render
 
@@ -77,6 +78,11 @@ function setSelected(mesh) {
 }
 
 let pointerDown = {x: 0, y: 0};
+
+window.addEventListener("pointermove", (e) => {
+  mouse.x = (e.clientX / innerWidth) * 2 - 1;
+  mouse.y = -(e.clientY / innerHeight) * 2 + 1;
+});
 
 window.addEventListener("pointerdown", (e) => {
   pointerDown.x = e.clientX;
@@ -113,6 +119,16 @@ window.addEventListener("pointerup", (e) => {
 renderer.setAnimationLoop( animate );
 
 function animate() {
+
+  raycaster.setFromCamera(mouse, camera);
+  let hit = raycaster.intersectObjects(helpers, false)[0]?.object ?? null;
+
+  if (hit !== hoveredHelper) {
+    if (hoveredHelper) hoveredHelper.material.opacity = 0.25;
+    if (hit) hit.material.opacity = 0.5;
+    hoveredHelper = hit;
+  }
+
   controls.update();
   renderer.render(scene, camera);
 }
