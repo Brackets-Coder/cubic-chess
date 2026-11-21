@@ -92,7 +92,10 @@ window.addEventListener("pointerup", (e) => {
   raycaster.setFromCamera(mouse, camera);
   let hit = raycaster.intersectObjects(playerSideLight ? piecesLight : piecesDark, false)[0]?.object ?? null;
 
-  if (hit) setSelected(hit);
+  if (hit) {
+    setSelected(hit);
+    return;
+  };
 
   // if not a piece, check to see if a move helper was clicked.
 

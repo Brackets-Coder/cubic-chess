@@ -5,7 +5,7 @@ export const helpers = [];
 
 function placeHelper(scene, {x, y, z}) {
   const geometry = new THREE.SphereGeometry(1/32)
-  const material = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x00ff00), transparent: true, opacity: 0.5 });
+  const material = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x00ff00), transparent: true, opacity: 0.25 });
   const mesh = new THREE.Mesh(geometry, material);
 
   mesh.position.set(x, y, z);
