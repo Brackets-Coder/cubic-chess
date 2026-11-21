@@ -34,36 +34,18 @@ function clipHelpers(scene) {
 export function generateRookHelpers(scene, rook) {
   const position = rook.getWorldPosition(new THREE.Vector3());
 
-  // TODO: if a loop hits an occupied cell in any direction, stop it.
+  for (const axis of ['x', 'y', 'z']) {
 
-  for (let i = -7; i < 8; i++) {
-    if (i == 0) continue;
+    for (let i = -7; i < 8; i++) {
+      if (i == 0) continue;
 
-    let location = {
-      x: position.x - (i * 1/8),
-      y: position.y + 0.01,
-      z: position.z,
+      const location = {x: position.x, y: position.y, z: position.z}
+      location[axis] += i/8
+      location.y += 0.01
+
+      placeHelper(scene, location);
     }
-
-    placeHelper(scene, location);
-
-    location = {
-      x: position.x,
-      y: position.y - (i * 1/8) + 0.01,
-      z: position.z,
-    }
-
-    placeHelper(scene, location);
-
-    location = {
-      x: position.x,
-      y: position.y + 0.01,
-      z: position.z - (i * 1/8),
-    }
-
-    placeHelper(scene, location);
-
-
-    clipHelpers(scene);
   }
+
+  clipHelpers(scene);
 }
