@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateBoard } from './generate-board.js';
-import { clearHelpers, generateQueenHelpers, generateRookHelpers, helpers } from './move-helpers.js';
+import { clearHelpers, generateQueenHelpers, generateKingHelpers, generateRookHelpers, helpers } from './move-helpers.js';
 
 //* Setup
 
@@ -50,6 +50,7 @@ let hoveredHelper = null;
 const helperFunctions = {
   "rook": generateRookHelpers,
   "queen": generateQueenHelpers,
+  "king": generateKingHelpers,
 }
 
 //* Render
@@ -98,17 +99,9 @@ window.addEventListener("pointerup", (e) => {
   mouse.x = (e.clientX / innerWidth) * 2 - 1;
   mouse.y = -(e.clientY / innerHeight) * 2 + 1;
 
-  raycaster.setFromCamera(mouse, camera);
-  let hit = raycaster.intersectObjects(playerSideLight ? piecesLight : piecesDark, false)[0]?.object ?? null;
+  // check to see if a move helper was clicked.
 
-  if (hit) {
-    setSelected(hit);
-    return;
-  };
-
-  // if not a piece, check to see if a move helper was clicked.
-
-  hit = raycaster.intersectObjects(helpers, false)[0]?.object ?? null;
+  let hit = raycaster.intersectObjects(helpers, false)[0]?.object ?? null;
   
   if (hit) {
     const target = hit.getWorldPosition(new THREE.Vector3());
@@ -116,7 +109,18 @@ window.addEventListener("pointerup", (e) => {
     selected.position.copy(target);
     selected.position.y -= 0.01;
     setSelected(hit);
+    return;
   }
+
+  // Check to see if a piece was clicked.
+
+  raycaster.setFromCamera(mouse, camera);
+  hit = raycaster.intersectObjects(playerSideLight ? piecesLight : piecesDark, false)[0]?.object ?? null;
+
+  if (hit) {
+    setSelected(hit);
+    return;
+  };
 });
 
 renderer.setAnimationLoop( animate );

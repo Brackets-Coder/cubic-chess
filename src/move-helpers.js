@@ -3,8 +3,8 @@ import * as THREE from 'three/webgpu';
 
 export let helpers = [];
 
-function placeHelper(scene, {x, y, z}, color) {
-  const geometry = new THREE.SphereGeometry(1/32)
+function placeHelper(scene, {x, y, z}, color, radius) {
+  const geometry = new THREE.SphereGeometry(radius)
   const material = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.25 });
   const mesh = new THREE.Mesh(geometry, material);
 
@@ -43,7 +43,7 @@ export function generateRookHelpers(scene, rook) {
       location[axis] += i/8;
       location.y += 0.01;
 
-      placeHelper(scene, location, new THREE.Color(0x00ff00));
+      placeHelper(scene, location, new THREE.Color(0x00ff00), 1/32);
     }
   }
 
@@ -63,11 +63,11 @@ export function generateQueenHelpers(scene, queen) {
       location[axis] += i/8;
       location.y += 0.01;
 
-      placeHelper(scene, location, new THREE.Color(0xff0000));
+      placeHelper(scene, location, new THREE.Color(0xff0000), 1/32);
     }
   }
 
-  // straight diagonals
+  // planar diagonals
   const pairs = [['x', 'y'], ['x', 'z'], ['y', 'z']];
 
   for (const [a, b] of pairs) {
@@ -80,7 +80,7 @@ export function generateQueenHelpers(scene, queen) {
         location[b] += (sign * i) / 8;
         location.y += 0.01;
 
-        placeHelper(scene, location, new THREE.Color(0x00ff00));
+        placeHelper(scene, location, new THREE.Color(0x00ff00), 1/48);
       }
     }
   }
@@ -99,7 +99,45 @@ export function generateQueenHelpers(scene, queen) {
         location[c] += (sign * i) / 8;
         location.y += 0.01;
 
-        placeHelper(scene, location, new THREE.Color(0x0000ff));
+        placeHelper(scene, location, new THREE.Color(0x0000ff), 1/32);
+      }
+    }
+  }
+
+  clipHelpers(scene);
+}
+
+export function generateKingHelpers(scene, queen) {
+  const position = queen.getWorldPosition(new THREE.Vector3());
+
+  // straight lines
+  for (const axis of ['x', 'y', 'z']) {
+
+    for (let i = -1; i < 2; i++) {
+      if (i == 0) continue;
+
+      const location = {x: position.x, y: position.y, z: position.z}
+      location[axis] += i/8;
+      location.y += 0.01;
+
+      placeHelper(scene, location, new THREE.Color(0xff0000), 1/32);
+    }
+  }
+
+  // planar diagonals
+  const pairs = [['x', 'y'], ['x', 'z'], ['y', 'z']];
+
+  for (const [a, b] of pairs) {
+    for (let i = -1; i < 2; i++) {
+      if (i == 0) continue;
+
+      for (const sign of [-1, 1]) {
+        const location = {x: position.x, y: position.y, z: position.z}
+        location[a] += i / 8;
+        location[b] += (sign * i) / 8;
+        location.y += 0.01;
+
+        placeHelper(scene, location, new THREE.Color(0x00ff00), 1/48);
       }
     }
   }
