@@ -4,8 +4,9 @@ import { pieces } from './generate-board.js';
 
 export let helpers = [];
 
-function placeHelper(scene, {x, y, z}, color, radius) {
-  const geometry = new THREE.SphereGeometry(radius)
+const geometry = new THREE.SphereGeometry(1/32)
+
+function placeHelper(scene, {x, y, z}, color) {
   const material = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.25 });
   const mesh = new THREE.Mesh(geometry, material);
 
@@ -45,11 +46,11 @@ function clipHelpers(scene) {
   });
 }
 
-function straightLines(scene, position, ownColor) {
+function straightLines(scene, position, ownColor, iterations) {
   // straight lines
   for (const axis of ['x', 'y', 'z']) {
     for (const dir of [-1, 1]) {
-      for (let i = 1; i < 8; i++) {
+      for (let i = 1; i < iterations; i++) {
         const location = {x: position.x, y: position.y, z: position.z}
         location[axis] += dir * i/8;
         location.y += 0.01;
@@ -66,57 +67,46 @@ function straightLines(scene, position, ownColor) {
   }
 }
 
-function planarDiagonals(scene, position, ownColor) {
+function planarDiagonals(scene, position, ownColor, iterations) {
   // planar diagonals
   const pairs = [['x', 'y'], ['x', 'z'], ['y', 'z']];
 
   for (const [a, b] of pairs) {
-    for (const dir of [-1, 1]) {
-      for (const sign of [-1, 1]) {
-        for (let i = 1; i < 8; i++) {
-          const location = {x: position.x, y: position.y, z: position.z}
-          location[a] += (dir * i) / 8;
-          location[b] += (sign * i) / 8;
-          location.y += 0.01;
+    for (const dir of [-1, 1]) for (const sign of [-1, 1]) {
+      for (let i = 1; i < iterations; i++) {
+        const location = {x: position.x, y: position.y, z: position.z}
+        location[a] += (dir * i) / 8;
+        location[b] += (sign * i) / 8;
+        location.y += 0.01;
 
-          const piece = isPieceAt(location);
+        const piece = isPieceAt(location);
 
-          if (piece == ownColor) break;
+        if (piece == ownColor) break;
 
-          placeHelper(scene, location, new THREE.Color(0xff00ff), 1/32);
+        placeHelper(scene, location, new THREE.Color(0xff00ff), 1/32);
 
-          if (piece) break;
-        }
+        if (piece) break;
       }
     }
   }
 }
 
-function spatialDiagonals(scene, position, ownColor) {
+function spatialDiagonals(scene, position, ownColor, iterations) {
   // spatial diagonals
-  const triplets = [['x', 'y', 'z'], ['x', 'z', 'y'], ['y', 'z', 'x']];
 
-  for (const [a, b, c] of triplets) {
-    for (const dir of [-1, 1]) {
-      for (const sign of [-1, 1]) {
-        for (const dir2 of [-1, 1]) {
-          for (let i = 1; i < 8; i++) {
-            const location = {x: position.x, y: position.y, z: position.z}
-            location[a] += (dir * i) /8;
-            location[b] += (dir2 * i) / 8;
-            location[c] += (sign * i) / 8;
-            location.y += 0.01;
-
-            const piece = isPieceAt(location);
-
-            if (piece == ownColor) break;
-
-            placeHelper(scene, location, new THREE.Color(0xffff00), 1/32);
-
-            if (piece) break;
-          }
-        }
+  for (const dx of [-1, 1]) for (const dy of [-1, 1]) for (const dz of [-1, 1]) {
+    for (let i = 1; i < iterations; i++) {
+      const location = {
+        x: position.x + (dx * i) / 8, 
+        y: position.y + (dy * i) / 8 + 0.01, 
+        z: position.z + (dz * i) / 8,
       }
+
+      const piece = isPieceAt(location);
+      if (piece == ownColor) break;
+
+      placeHelper(scene, location, new THREE.Color(0xffff00), 1/32);
+      if (piece) break;
     }
   }
 }
@@ -126,8 +116,8 @@ function spatialDiagonals(scene, position, ownColor) {
 export function generateBishopHelpers(scene, bishop) {
   const position = bishop.getWorldPosition(new THREE.Vector3());
 
-  planarDiagonals(scene, position, bishop.userData.color);
-  spatialDiagonals(scene, position, bishop.userData.color);
+  planarDiagonals(scene, position, bishop.userData.color, 8);
+  spatialDiagonals(scene, position, bishop.userData.color, 8);
 
   clipHelpers(scene);
 }
@@ -135,7 +125,7 @@ export function generateBishopHelpers(scene, bishop) {
 export function generateRookHelpers(scene, rook) {
   const position = rook.getWorldPosition(new THREE.Vector3());
 
-  straightLines(scene, position, rook.userData.color);
+  straightLines(scene, position, rook.userData.color, 8);
 
   clipHelpers(scene);
 }
@@ -143,11 +133,11 @@ export function generateRookHelpers(scene, rook) {
 export function generateQueenHelpers(scene, queen) {
   const position = queen.getWorldPosition(new THREE.Vector3());
 
-  straightLines(scene, position, queen.userData.color);
+  straightLines(scene, position, queen.userData.color, 8);
 
-  planarDiagonals(scene, position, queen.userData.color);
+  planarDiagonals(scene, position, queen.userData.color, 8);
 
-  spatialDiagonals(scene, position, queen.userData.color);
+  spatialDiagonals(scene, position, queen.userData.color, 8);
 
   clipHelpers(scene);
 }
@@ -155,44 +145,11 @@ export function generateQueenHelpers(scene, queen) {
 export function generateKingHelpers(scene, queen) {
   const position = queen.getWorldPosition(new THREE.Vector3());
 
-  // straight lines
-  for (const axis of ['x', 'y', 'z']) {
+  straightLines(scene, position, queen.userData.color, 2);
 
-    for (let i = -1; i < 2; i++) {
-      if (i == 0) continue;
+  planarDiagonals(scene, position, queen.userData.color, 2);
 
-      const location = {x: position.x, y: position.y, z: position.z}
-      location[axis] += i/8;
-      location.y += 0.01;
-
-      placeHelper(scene, location, new THREE.Color(0x00ff00), 1/32);
-    }
-  }
-
-  // planar diagonals
-  const pairs = [['x', 'y'], ['x', 'z'], ['y', 'z']];
-
-  for (const [a, b] of pairs) {
-    for (let i = -1; i < 2; i++) {
-      if (i == 0) continue;
-
-      for (const sign of [-1, 1]) {
-        const location = {x: position.x, y: position.y, z: position.z}
-        location[a] += i / 8;
-        location[b] += (sign * i) / 8;
-        location.y += 0.01;
-
-        placeHelper(scene, location, new THREE.Color(0xff00ff), 1/48);
-      }
-    }
-  }
-
-  // spatial diagonals
-  for (const dx of [-1, 1]) for (const dy of [-1, 1]) for (const dz of [-1, 1]) {
-    placeHelper(scene,
-      { x: position.x + dx/8, y: position.y + dy/8 + 0.01, z: position.z + dz/8 },
-      new THREE.Color(0x0000ff), 1/32);
-  }
+  spatialDiagonals(scene, position, queen.userData.color, 2);
 
   clipHelpers(scene);
 }
