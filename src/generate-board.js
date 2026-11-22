@@ -49,7 +49,7 @@ function addLattice(scene) {
   }
 }
 
-function spawn(template, material, type, x, y, z, scene, bucket, rotY = 0) {
+function spawn(template, material, type, color, x, y, z, scene, bucket, rotY = 0) {
   const obj = template.clone();
   obj.position.set(x, y, z);
   obj.rotation.y = rotY;
@@ -58,10 +58,13 @@ function spawn(template, material, type, x, y, z, scene, bucket, rotY = 0) {
     child.material = material;
     child.userData.orgMat = material;
     child.userData.type = type;
+    child.userData.color = color;
     bucket.push(child);
   });
   scene.add(obj);
 }
+
+export let pieces = { light: [], dark: [] };
 
 export async function generateBoard(scene) {
   addLattice(scene);
@@ -74,7 +77,7 @@ export async function generateBoard(scene) {
     )
   );
 
-  const pieces = { light: [], dark: [] };
+  pieces = { light: [], dark: [] };
 
   for (const [side, cfg] of Object.entries(SIDES)) {
     const material = new THREE.MeshStandardMaterial(
@@ -83,13 +86,13 @@ export async function generateBoard(scene) {
     const bucket = pieces[side];
 
     for (let f = 0; f < GRID_DIVISIONS; f++) {
-      spawn(models.pawn, material, 'pawn', fileX(f), cfg.pawnY, cfg.pawnZ, scene, bucket);
+      spawn(models.pawn, material, 'pawn', side, fileX(f), cfg.pawnY, cfg.pawnZ, scene, bucket);
     }
 
     for (const [type, files] of Object.entries(BACK_RANK)) {
       for (const f of files) {
         const rotY = (type == 'bishop' && side == 'light') ? Math.PI : 0;
-        spawn(models[type], material, type, fileX(f), cfg.backY, cfg.backZ, scene, bucket, rotY);
+        spawn(models[type], material, type, side, fileX(f), cfg.backY, cfg.backZ, scene, bucket, rotY);
       }
     }
   }

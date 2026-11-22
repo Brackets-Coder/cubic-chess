@@ -133,7 +133,7 @@ function animate() {
 
   if (hit !== hoveredHelper) {
     if (hoveredHelper) hoveredHelper.material.opacity = 0.25;
-    if (hit) hit.material.opacity = 0.5;
+    if (hit) hit.material.opacity = 1;
     hoveredHelper = hit;
   }
 
