@@ -56,57 +56,66 @@ function straightLines(scene, position, ownColor) {
 
         const piece = isPieceAt(location);
 
-        if (piece == ownColor) {
-          break;
-        } else if (piece) {
-          // place a capture helper.
-          placeHelper(scene, location, new THREE.Color(0x00ff00), 1/32);
-          break;
-        }
+        if (piece == ownColor) break;
 
-        // straight lines are always green.
         placeHelper(scene, location, new THREE.Color(0x00ff00), 1/32);
+        
+        if (piece) break;
       }
     }
   }
 }
 
-function planarDiagonals(scene, position, color) {
+function planarDiagonals(scene, position, ownColor) {
   // planar diagonals
   const pairs = [['x', 'y'], ['x', 'z'], ['y', 'z']];
 
   for (const [a, b] of pairs) {
-    for (let i = -7; i < 8; i++) {
-      if (i == 0) continue;
-
+    for (const dir of [-1, 1]) {
       for (const sign of [-1, 1]) {
-        const location = {x: position.x, y: position.y, z: position.z}
-        location[a] += i / 8;
-        location[b] += (sign * i) / 8;
-        location.y += 0.01;
+        for (let i = 1; i < 8; i++) {
+          const location = {x: position.x, y: position.y, z: position.z}
+          location[a] += (dir * i) / 8;
+          location[b] += (sign * i) / 8;
+          location.y += 0.01;
 
-        placeHelper(scene, location, color, 1/32);
+          const piece = isPieceAt(location);
+
+          if (piece == ownColor) break;
+
+          placeHelper(scene, location, new THREE.Color(0xff00ff), 1/32);
+
+          if (piece) break;
+        }
       }
     }
   }
 }
 
-function spatialDiagonals(scene, position) {
+function spatialDiagonals(scene, position, ownColor) {
   // spatial diagonals
   const triplets = [['x', 'y', 'z'], ['x', 'z', 'y'], ['y', 'z', 'x']];
 
   for (const [a, b, c] of triplets) {
-    for (let i = -7; i < 8; i++) {
-      if (i == 0) continue;
-
+    for (const dir of [-1, 1]) {
       for (const sign of [-1, 1]) {
-        const location = {x: position.x, y: position.y, z: position.z}
-        location[a] += i/8;
-        location[b] += i/8;
-        location[c] += (sign * i) / 8;
-        location.y += 0.01;
+        for (const dir2 of [-1, 1]) {
+          for (let i = 1; i < 8; i++) {
+            const location = {x: position.x, y: position.y, z: position.z}
+            location[a] += (dir * i) /8;
+            location[b] += (dir2 * i) / 8;
+            location[c] += (sign * i) / 8;
+            location.y += 0.01;
 
-        placeHelper(scene, location, new THREE.Color(0xffff00), 1/32);
+            const piece = isPieceAt(location);
+
+            if (piece == ownColor) break;
+
+            placeHelper(scene, location, new THREE.Color(0xffff00), 1/32);
+
+            if (piece) break;
+          }
+        }
       }
     }
   }
@@ -117,8 +126,8 @@ function spatialDiagonals(scene, position) {
 export function generateBishopHelpers(scene, bishop) {
   const position = bishop.getWorldPosition(new THREE.Vector3());
 
-  planarDiagonals(scene, position, new THREE.Color(0x00ff00));
-  spatialDiagonals(scene, position);
+  planarDiagonals(scene, position, bishop.userData.color);
+  spatialDiagonals(scene, position, bishop.userData.color);
 
   clipHelpers(scene);
 }
@@ -136,9 +145,9 @@ export function generateQueenHelpers(scene, queen) {
 
   straightLines(scene, position, queen.userData.color);
 
-  planarDiagonals(scene, position, new THREE.Color(0xff00ff));
+  planarDiagonals(scene, position, queen.userData.color);
 
-  spatialDiagonals(scene, position);
+  spatialDiagonals(scene, position, queen.userData.color);
 
   clipHelpers(scene);
 }
