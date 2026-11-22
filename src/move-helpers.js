@@ -31,6 +31,30 @@ function clipHelpers(scene) {
   });
 }
 
+export function generateBishopHelpers(scene, bishop) {
+  const position = bishop.getWorldPosition(new THREE.Vector3());
+
+  // planar diagonals
+  const pairs = [['x', 'y'], ['x', 'z'], ['y', 'z']];
+
+  for (const [a, b] of pairs) {
+    for (let i = -7; i < 8; i++) {
+      if (i == 0) continue;
+
+      for (const sign of [-1, 1]) {
+        const location = {x: position.x, y: position.y, z: position.z}
+        location[a] += i / 8;
+        location[b] += (sign * i) / 8;
+        location.y += 0.01;
+
+        placeHelper(scene, location, new THREE.Color(0x00ff00), 1/32);
+      }
+    }
+  }
+
+  clipHelpers(scene);
+}
+
 export function generateRookHelpers(scene, rook) {
   const position = rook.getWorldPosition(new THREE.Vector3());
 
@@ -140,6 +164,13 @@ export function generateKingHelpers(scene, queen) {
         placeHelper(scene, location, new THREE.Color(0x00ff00), 1/48);
       }
     }
+  }
+
+  // spatial diagonals
+  for (const dx of [-1, 1]) for (const dy of [-1, 1]) for (const dz of [-1, 1]) {
+    placeHelper(scene,
+      { x: position.x + dx/8, y: position.y + dy/8 + 0.01, z: position.z + dz/8 },
+      new THREE.Color(0x0000ff), 1/32);
   }
 
   clipHelpers(scene);

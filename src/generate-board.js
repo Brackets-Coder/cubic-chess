@@ -7,27 +7,25 @@ const SQUARE = 1 / GRID_DIVISIONS;
 // File (column) index 0..7 -> x position. Matches the original offsets.
 const fileX = (f) => 0.5 - 1 / 16 - f * SQUARE;
 
-// Per-side placement, color, and facing (rotation around Y).
+// Per-side placement and color. Values preserved from the original.
 const SIDES = {
   light: {
     color: null, // default MeshStandardMaterial (white)
-    facing: Math.PI,
     backY: -0.5 + 1 / 16 - 0.01,
     backZ: -0.5 + 1 / 16,
-    pawnY: -0.5 + 1 / 8,
+    pawnY: -0.5 + 3 / 16 - 0.01,
     pawnZ: -0.5 + 1 / 8 + 1 / 16,
   },
   dark: {
     color: 0x222222,
-    facing: 0,
     backY: 0.5 - 1 / 16 - 0.01,
     backZ: 0.5 - 1 / 16,
-    pawnY: 0.5 - 2 / 8,
+    pawnY: 0.5 - 3 / 16 -0.01,
     pawnZ: 0.5 - 1 / 8 - 1 / 16,
   },
 };
 
-// Back-rank pieces: type -> file indices. Add knight once its mesh exists.
+// Back-rank pieces: type -> file indices. Add knight/bishop once meshes exist.
 const BACK_RANK = {
   rook: [0, 7],
   // knight: [1, 6],
@@ -38,10 +36,12 @@ const BACK_RANK = {
 
 function addLattice(scene) {
   for (let i = 0; i <= GRID_DIVISIONS; i++) {
+    // Stacked along Y
     const gy = new THREE.GridHelper(1, GRID_DIVISIONS);
     gy.position.setY(-0.5 + i * SQUARE);
     scene.add(gy);
 
+    // Stacked along X
     const gx = new THREE.GridHelper(1, GRID_DIVISIONS);
     gx.rotation.set(0, 0, Math.PI / 2);
     gx.position.setX(-0.5 + i * SQUARE);
@@ -49,16 +49,9 @@ function addLattice(scene) {
   }
 }
 
-// yOffset: local vertical correction. facing: rotation around the piece's own Y axis.
-function spawn(template, material, type, x, y, z, scene, bucket, facing = 0, yOffset = 0) {
+function spawn(template, material, type, x, y, z, scene, bucket) {
   const obj = template.clone();
-  obj.position.y = yOffset;
-
-  const group = new THREE.Group();
-  group.add(obj);
-  group.position.set(x, y, z);
-  group.rotation.y = facing;
-
+  obj.position.set(x, y, z);
   obj.traverse((child) => {
     if (!child.isMesh) return;
     child.material = material;
@@ -66,7 +59,7 @@ function spawn(template, material, type, x, y, z, scene, bucket, facing = 0, yOf
     child.userData.type = type;
     bucket.push(child);
   });
-  scene.add(group);
+  scene.add(obj);
 }
 
 export async function generateBoard(scene) {
@@ -80,17 +73,6 @@ export async function generateBoard(scene) {
     )
   );
 
-  // Measure each mesh's lowest point and line every back-rank piece up with the rook's base.
-  const minY = {};
-  for (const t of types) {
-    minY[t] = new THREE.Box3().setFromObject(models[t]).min.y;
-    console.log(t, 'minY', minY[t]);
-  }
-  const yOffset = {};
-  for (const t of Object.keys(BACK_RANK)) {
-    yOffset[t] = minY.rook - minY[t];
-  }
-
   const pieces = { light: [], dark: [] };
 
   for (const [side, cfg] of Object.entries(SIDES)) {
@@ -100,16 +82,12 @@ export async function generateBoard(scene) {
     const bucket = pieces[side];
 
     for (let f = 0; f < GRID_DIVISIONS; f++) {
-      spawn(models.pawn, material, 'pawn', fileX(f), cfg.pawnY, cfg.pawnZ, scene, bucket, cfg.facing);
+      spawn(models.pawn, material, 'pawn', fileX(f), cfg.pawnY, cfg.pawnZ, scene, bucket);
     }
 
     for (const [type, files] of Object.entries(BACK_RANK)) {
       for (const f of files) {
-        spawn(
-          models[type], material, type,
-          fileX(f), cfg.backY, cfg.backZ,
-          scene, bucket, cfg.facing, yOffset[type]
-        );
+        spawn(models[type], material, type, fileX(f), cfg.backY, cfg.backZ, scene, bucket);
       }
     }
   }

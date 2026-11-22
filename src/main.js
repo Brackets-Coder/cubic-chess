@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateBoard } from './generate-board.js';
-import { clearHelpers, generateQueenHelpers, generateKingHelpers, generateRookHelpers, helpers } from './move-helpers.js';
+import { clearHelpers, generateQueenHelpers, generateKingHelpers, generateRookHelpers, helpers, generateBishopHelpers } from './move-helpers.js';
 
 //* Setup
 
@@ -49,6 +49,7 @@ let hoveredHelper = null;
 
 const helperFunctions = {
   "rook": generateRookHelpers,
+  "bishop": generateBishopHelpers,
   "queen": generateQueenHelpers,
   "king": generateKingHelpers,
 }
