@@ -49,9 +49,10 @@ function addLattice(scene) {
   }
 }
 
-function spawn(template, material, type, x, y, z, scene, bucket) {
+function spawn(template, material, type, x, y, z, scene, bucket, rotY = 0) {
   const obj = template.clone();
   obj.position.set(x, y, z);
+  obj.rotation.y = rotY;
   obj.traverse((child) => {
     if (!child.isMesh) return;
     child.material = material;
@@ -87,7 +88,8 @@ export async function generateBoard(scene) {
 
     for (const [type, files] of Object.entries(BACK_RANK)) {
       for (const f of files) {
-        spawn(models[type], material, type, fileX(f), cfg.backY, cfg.backZ, scene, bucket);
+        const rotY = (type == 'bishop' && side == 'light') ? Math.PI : 0;
+        spawn(models[type], material, type, fileX(f), cfg.backY, cfg.backZ, scene, bucket, rotY);
       }
     }
   }
