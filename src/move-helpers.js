@@ -126,6 +126,8 @@ export function generatePawnHelpers(scene, pawn) {
     placeHelper(scene, location, new THREE.Color(0x00ff00));
   }
 
+  clipHelpers(scene);
+
   if (pawn.userData.hasMoved) return;
 
   const location = {
