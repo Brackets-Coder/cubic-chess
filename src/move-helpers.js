@@ -112,6 +112,29 @@ function spatialDiagonals(scene, position, ownColor, iterations) {
 }
 
 //* Piece helper generation
+export function generatePawnHelpers(scene, pawn) {
+  const position = pawn.getWorldPosition(new THREE.Vector3());
+  const dir = pawn.userData.color == 'light' ? 1 : -1;
+
+  // forward move
+  for (let i = -1; i < 2; i++) {
+    const location = {
+      x: position.x,
+      y: position.y + ( i / 8 ) + 0.01,
+      z: position.z + ( dir / 8 ),
+    }
+    placeHelper(scene, location, new THREE.Color(0x00ff00));
+  }
+
+  if (pawn.userData.hasMoved) return;
+
+  const location = {
+    x: position.x,
+    y: position.y,
+    z: position.z + ( dir * 2 / 8 ),
+  }
+  placeHelper(scene, location, new THREE.Color(0x00ff00));
+}
 
 export function generateBishopHelpers(scene, bishop) {
   const position = bishop.getWorldPosition(new THREE.Vector3());

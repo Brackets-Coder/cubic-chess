@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateBoard } from './generate-board.js';
-import { clearHelpers, generateQueenHelpers, generateKingHelpers, generateRookHelpers, helpers, generateBishopHelpers } from './move-helpers.js';
+import * as MoveHelpers from './move-helpers.js';
 
 //* Setup
 
@@ -48,10 +48,11 @@ let selected = null;
 let hoveredHelper = null;
 
 const helperFunctions = {
-  "rook": generateRookHelpers,
-  "bishop": generateBishopHelpers,
-  "queen": generateQueenHelpers,
-  "king": generateKingHelpers,
+  "pawn": "generatePawnHelpers",
+  "rook": "generateRookHelpers",
+  "bishop": "generateBishopHelpers",
+  "queen": "generateQueenHelpers",
+  "king": "generateKingHelpers",
 }
 
 //* Render
@@ -65,9 +66,9 @@ function onWindowResize() {
   renderer.setSize( window.innerWidth, window.innerHeight );
 }
 
-function setSelected(mesh) {
+function toggleSelected(mesh) {
   // when the object clicked is already selected, deselect it
-  clearHelpers(scene);
+  MoveHelpers.clearHelpers(scene);
 
   if (mesh == selected) {
     mesh.material = mesh.userData.orgMat;
@@ -79,7 +80,8 @@ function setSelected(mesh) {
   if (mesh) mesh.material = selectedMaterial;
   selected = mesh;
 
-  helperFunctions[selected.userData.type](scene, selected);
+  // generate the move helpers for the selected piece
+  MoveHelpers[helperFunctions[selected.userData.type]](scene, selected);
 }
 
 let pointerDown = {x: 0, y: 0};
@@ -102,14 +104,21 @@ window.addEventListener("pointerup", (e) => {
 
   // check to see if a move helper was clicked.
 
-  let hit = raycaster.intersectObjects(helpers, false)[0]?.object ?? null;
+  let hit = raycaster.intersectObjects(MoveHelpers.helpers, false)[0]?.object ?? null;
   
   if (hit) {
     const target = hit.getWorldPosition(new THREE.Vector3());
     selected.parent.worldToLocal(target);
     selected.position.copy(target);
     selected.position.y -= 0.01;
-    setSelected(hit);
+
+    if (selected.userData.type == "pawn") {
+      selected.userData.hasMoved = true;
+      
+      // TODO: Handle promotion
+    } 
+
+    toggleSelected(hit);
     return;
   }
 
@@ -119,7 +128,7 @@ window.addEventListener("pointerup", (e) => {
   hit = raycaster.intersectObjects(playerSideLight ? piecesLight : piecesDark, false)[0]?.object ?? null;
 
   if (hit) {
-    setSelected(hit);
+    toggleSelected(hit);
     return;
   };
 });
@@ -129,7 +138,7 @@ renderer.setAnimationLoop( animate );
 function animate() {
 
   raycaster.setFromCamera(mouse, camera);
-  let hit = raycaster.intersectObjects(helpers, false)[0]?.object ?? null;
+  let hit = raycaster.intersectObjects(MoveHelpers.helpers, false)[0]?.object ?? null;
 
   if (hit !== hoveredHelper) {
     if (hoveredHelper) hoveredHelper.material.opacity = 0.25;
