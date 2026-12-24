@@ -131,6 +131,9 @@ window.addEventListener("pointerup", (e) => {
     toggleSelected(hit);
     return;
   };
+
+  // if nothing was clicked, deselect the currently selected piece
+  toggleSelected(selected);
 });
 
 renderer.setAnimationLoop( animate );
