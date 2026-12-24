@@ -17,7 +17,7 @@ const SIDES = {
     pawnZ: -0.5 + 1 / 8 + 1 / 16,
   },
   dark: {
-    color: 0x222222,
+    color: 0x40260d,
     backY: 0.5 - 1 / 16 - 0.01,
     backZ: 0.5 - 1 / 16,
     pawnY: 0.5 - 3 / 16 -0.01,

@@ -179,6 +179,10 @@ export function generateKnightHelpers(scene, knight) {
           z: position.z + ((dx === 0 ? signA : signB) * dz / 8),
         }
 
+        const piece = isPieceAt(location);
+
+        if (piece == knight.userData.color) break;
+
         placeHelper(scene, location, new THREE.Color(0x00ff00), 1/32);
       }
     }

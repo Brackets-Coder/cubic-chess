@@ -5,7 +5,16 @@ import * as MoveHelpers from './move-helpers.js';
 
 //* Setup
 
-const playerSideLight = true;
+/*
+ * Available game modes:
+ * local: two-person co-op on the same device.
+ * local-bot: currently unavailable.
+ * peer: P2P online, private invite only.
+ */
+
+const GAME_MODE = 'local'
+
+let playerSideLight = true;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera( 90, window.innerWidth / window.innerHeight, 0.001, 1000 );
@@ -132,6 +141,9 @@ window.addEventListener("pointerup", (e) => {
       
       // TODO: Handle promotion
     }
+
+    //* In local gamemode, change the player side for turns.
+    if (GAME_MODE == 'local') playerSideLight = !playerSideLight; 
 
     toggleSelected(selected);
     return;
