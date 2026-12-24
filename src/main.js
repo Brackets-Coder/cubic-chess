@@ -50,6 +50,7 @@ let hoveredHelper = null;
 const helperFunctions = {
   "pawn": "generatePawnHelpers",
   "rook": "generateRookHelpers",
+  "knight": "generateKnightHelpers",
   "bishop": "generateBishopHelpers",
   "queen": "generateQueenHelpers",
   "king": "generateKingHelpers",

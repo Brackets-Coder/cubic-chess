@@ -138,19 +138,46 @@ export function generatePawnHelpers(scene, pawn) {
   placeHelper(scene, location, new THREE.Color(0x00ff00));
 }
 
+export function generateRookHelpers(scene, rook) {
+  const position = rook.getWorldPosition(new THREE.Vector3());
+
+  straightLines(scene, position, rook.userData.color, 8);
+
+  clipHelpers(scene);
+}
+
+export function generateKnightHelpers(scene, knight) {
+  const position = knight.getWorldPosition(new THREE.Vector3());
+
+  for (const [dx, dy, dz] of [
+    [0, 1, 2],
+    [0, 2, 1],
+    [1, 0, 2],
+    [1, 2, 0],
+    [2, 1, 0],
+    [2, 0, 1]
+  ]) {
+    for (const signA of [-1, 1]) {
+      for (const signB of [1, -1]) {
+        const location = {
+          x: position.x + (signA * dx / 8),
+          y: position.y + (signB * dy / 8) + 0.01,
+          z: position.z + ((dx === 0 ? signA : signB) * dz / 8),
+        }
+
+        placeHelper(scene, location, new THREE.Color(0x00ff00), 1/32);
+      }
+    }
+  }
+
+  clipHelpers(scene);
+}
+
 export function generateBishopHelpers(scene, bishop) {
   const position = bishop.getWorldPosition(new THREE.Vector3());
 
   planarDiagonals(scene, position, bishop.userData.color, 8);
   spatialDiagonals(scene, position, bishop.userData.color, 8);
-
-  clipHelpers(scene);
-}
-
-export function generateRookHelpers(scene, rook) {
-  const position = rook.getWorldPosition(new THREE.Vector3());
-
-  straightLines(scene, position, rook.userData.color, 8);
 
   clipHelpers(scene);
 }
