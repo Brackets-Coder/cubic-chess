@@ -71,7 +71,7 @@ function toggleSelected(mesh) {
   // when the object clicked is already selected, deselect it
   MoveHelpers.clearHelpers(scene);
 
-  if (mesh == selected) {
+  if (mesh && mesh == selected) {
     mesh.material = mesh.userData.orgMat;
     selected = null;
     return;
@@ -80,6 +80,8 @@ function toggleSelected(mesh) {
   if (selected) selected.material = selected.userData.orgMat;
   if (mesh) mesh.material = selectedMaterial;
   selected = mesh;
+
+  if (!selected) return;
 
   // generate the move helpers for the selected piece
   MoveHelpers[helperFunctions[selected.userData.type]](scene, selected);
@@ -109,6 +111,18 @@ window.addEventListener("pointerup", (e) => {
   
   if (hit) {
     const target = hit.getWorldPosition(new THREE.Vector3());
+    
+    // Capture the piece before moving the turn to prevent piece overlap.
+    if (MoveHelpers.isPieceAt(target)) {
+      const captured = MoveHelpers.getPieceAt(target);
+
+      if (captured) {
+        captured.parent.remove(captured);
+        const pieces = captured.userData.color === 'light' ? piecesLight : piecesDark;
+        pieces.splice(pieces.indexOf(captured), 1);
+      }
+    }
+
     selected.parent.worldToLocal(target);
     selected.position.copy(target);
     selected.position.y -= 0.01;
@@ -117,9 +131,9 @@ window.addEventListener("pointerup", (e) => {
       selected.userData.hasMoved = true;
       
       // TODO: Handle promotion
-    } 
+    }
 
-    toggleSelected(hit);
+    toggleSelected(selected);
     return;
   }
 
@@ -134,7 +148,11 @@ window.addEventListener("pointerup", (e) => {
   };
 
   // if nothing was clicked, deselect the currently selected piece
-  toggleSelected(selected);
+  if (selected) {
+    toggleSelected(selected);
+  } else {
+    toggleSelected(null);
+  }
 });
 
 renderer.setAnimationLoop( animate );

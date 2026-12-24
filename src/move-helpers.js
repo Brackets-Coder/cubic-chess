@@ -23,7 +23,7 @@ export function clearHelpers(scene) {
   helpers.length = 0;
 }
 
-function isPieceAt({x, y, z}) {
+export function isPieceAt({x, y, z}) {
   const p = new THREE.Vector3(x, y, z);
   for (const color of ['light', 'dark']) {
     for (const piece of pieces[color]) {
@@ -34,6 +34,19 @@ function isPieceAt({x, y, z}) {
   }
   
   return false;
+}
+
+export function getPieceAt({x, y, z}) {
+  const p = new THREE.Vector3(x, y, z);
+  for (const color of ['light', 'dark']) {
+    for (const piece of pieces[color]) {
+      if (piece.getWorldPosition(new THREE.Vector3()).distanceTo(p) <= 1/16) {
+        return piece;
+      }
+    }
+  }
+  
+  return null;
 }
 
 function clipHelpers(scene) {
@@ -157,6 +170,7 @@ export function generateKnightHelpers(scene, knight) {
     [2, 1, 0],
     [2, 0, 1]
   ]) {
+
     for (const signA of [-1, 1]) {
       for (const signB of [1, -1]) {
         const location = {
@@ -168,6 +182,7 @@ export function generateKnightHelpers(scene, knight) {
         placeHelper(scene, location, new THREE.Color(0x00ff00), 1/32);
       }
     }
+
   }
 
   clipHelpers(scene);
