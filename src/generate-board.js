@@ -25,10 +25,10 @@ const SIDES = {
   },
 };
 
-// Back-rank pieces: type -> file indices. Add knight/bishop once meshes exist.
+// Back-rank pieces: type -> file indices.
 const BACK_RANK = {
   rook: [0, 7],
-  // knight: [1, 6],
+  knight: [1, 6],
   bishop: [2, 5],
   queen: [3],
   king: [4],
