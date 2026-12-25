@@ -143,7 +143,7 @@ export function generatePawnHelpers(scene, pawn) {
   }
 
   // Check the 6 cells diagonal front of the pawn for captures
-  for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
+  for (const dx of [-1, 1]) for (const dy of [-1, 0, 1]) {
     const location = {
       x: position.x + (dx / 8),
       y: position.y + (dy / 8) + 0.01,
