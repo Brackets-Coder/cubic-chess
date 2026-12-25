@@ -136,25 +136,25 @@ export function generatePawnHelpers(scene, pawn) {
       y: position.y + ( i / 8 ) + 0.01,
       z: position.z + ( dir / 8 ),
     }
-    placeHelper(scene, location, new THREE.Color(0x00ff00));
+
+    // capturing is unavailable in the immediate front 3 cells
+    const piece = isPieceAt(location);
+    if (!piece) placeHelper(scene, location, new THREE.Color(0x00ff00));
   }
 
-  // Check the 3x3 plane in front of the pawn for captures.
-  for (let dx = -1; dx < 2; dx++) {
-    for (let dy = -1; dy < 3; dy++) {
+  // Check the 6 cells diagonal front of the pawn for captures
+  for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
+    const location = {
+      x: position.x + (dx / 8),
+      y: position.y + (dy / 8) + 0.01,
+      z: position.z + (dir / 8),
+    };
 
-      const location = {
-        x: position.x + (dx / 8),
-        y: position.y + (dy / 8) + 0.01,
-        z: position.z + (dir / 8),
-      };
+    const piece = isPieceAt(location);
 
-      const piece = isPieceAt(location);
-
-      if (piece && piece != pawn.userData.color) {
-        placeHelper(scene, location, new THREE.Color(0x00ff00));
-      }
-    } 
+    if (piece && piece != pawn.userData.color) {
+      placeHelper(scene, location, new THREE.Color(0x00ff00));
+    }
   }
 
   clipHelpers(scene);
