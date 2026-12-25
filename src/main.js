@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateBoard } from './generate-board.js';
 import * as MoveHelpers from './move-helpers.js';
+import { isMenu } from './menu.js';
 
 //* Setup
 
@@ -12,7 +13,7 @@ import * as MoveHelpers from './move-helpers.js';
  * peer: P2P online, private invite only.
  */
 
-const GAME_MODE = 'local'
+const GAME_MODE = 'local';
 
 let playerSideLight = true;
 
@@ -43,11 +44,14 @@ const { piecesLight, piecesDark } = await generateBoard(scene);
 //* Controls
 
 const controls = new OrbitControls( camera, renderer.domElement );
-camera.position.set(0, 0, -1.25);
+camera.position.set(0, 0.25, -1.25);
 controls.enableDamping = true;
 controls.enablePan = false;
 controls.maxDistance = 1.25;
 controls.minDistance = 1;
+controls.autoRotate = isMenu;
+controls.enableRotate = !isMenu;
+controls.autoRotateSpeed = 0.5;
 
 //* Picking pieces
 const raycaster = new THREE.Raycaster();
@@ -104,6 +108,8 @@ window.addEventListener("pointermove", (e) => {
 });
 
 window.addEventListener("pointerdown", (e) => {
+  controls.autoRotate = isMenu;
+
   pointerDown.x = e.clientX;
   pointerDown.y = e.clientY;
 });

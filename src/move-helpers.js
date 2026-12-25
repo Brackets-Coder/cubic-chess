@@ -139,6 +139,24 @@ export function generatePawnHelpers(scene, pawn) {
     placeHelper(scene, location, new THREE.Color(0x00ff00));
   }
 
+  // Check the 3x3 plane in front of the pawn for captures.
+  for (let dx = -1; dx < 2; dx++) {
+    for (let dy = -1; dy < 3; dy++) {
+
+      const location = {
+        x: position.x + (dx / 8),
+        y: position.y + (dy / 8) + 0.01,
+        z: position.z + (dir / 8),
+      };
+
+      const piece = isPieceAt(location);
+
+      if (piece && piece != pawn.userData.color) {
+        placeHelper(scene, location, new THREE.Color(0x00ff00));
+      }
+    } 
+  }
+
   clipHelpers(scene);
 
   if (pawn.userData.hasMoved) return;
