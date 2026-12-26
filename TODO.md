@@ -1,0 +1,3 @@
+- [ ] Add single-move undo
+- [ ] Add check/checkmate detection
+- [ ] Add pawn promotion

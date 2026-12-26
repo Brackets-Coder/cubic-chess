@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { generateBoard } from './generate-board.js';
+import { generateBoard, lattice, addLattice } from './generate-board.js';
 import * as MoveHelpers from './move-helpers.js';
 import { isMenu } from './menu.js';
 
@@ -8,12 +8,18 @@ import { isMenu } from './menu.js';
 
 /*
  * Available game modes:
- * local: two-person co-op on the same device.
- * local-bot: currently unavailable.
- * peer: P2P online, private invite only.
+ * local: two-person game on the same device.
+ * local-bot: person vs. computer. Currently unavailable.
+ * peer: P2P online.
  */
 
-const GAME_MODE = 'local';
+let GAME_MODE = 'dev';
+
+export function setGameMode(mode) {
+  GAME_MODE = mode;
+}
+
+let dimGrid = false;
 
 let playerSideLight = true;
 
@@ -43,9 +49,9 @@ const { piecesLight, piecesDark } = await generateBoard(scene);
 
 //* Controls
 
-const controls = new OrbitControls( camera, renderer.domElement );
+export const controls = new OrbitControls( camera, renderer.domElement );
 camera.position.set(0, 0.25, -1.25);
-controls.enableDamping = true;
+controls.enableDamping = !isMenu;
 controls.enablePan = false;
 controls.maxDistance = 1.25;
 controls.minDistance = 1;
@@ -101,6 +107,18 @@ function toggleSelected(mesh) {
 }
 
 let pointerDown = {x: 0, y: 0};
+
+window.addEventListener("keyup", (e) => {
+  if (e.key == ' ') {
+    dimGrid = !dimGrid;
+
+    lattice.forEach(e => {
+      scene.remove(e);
+    });
+
+    addLattice(scene, dimGrid ? new THREE.Color(0x222222) : new THREE.Color(0x555555));
+  }
+});
 
 window.addEventListener("pointermove", (e) => {
   mouse.x = (e.clientX / innerWidth) * 2 - 1;

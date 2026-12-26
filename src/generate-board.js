@@ -4,6 +4,8 @@ import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 const GRID_DIVISIONS = 8;
 const SQUARE = 1 / GRID_DIVISIONS;
 
+export let lattice = []
+
 // File (column) index 0..7 -> x position. Matches the original offsets.
 const fileX = (f) => 0.5 - 1 / 16 - f * SQUARE;
 
@@ -34,18 +36,22 @@ const BACK_RANK = {
   king: [4],
 };
 
-function addLattice(scene) {
+export function addLattice(scene, color) {
   for (let i = 0; i <= GRID_DIVISIONS; i++) {
     // Stacked along Y
-    const gy = new THREE.GridHelper(1, GRID_DIVISIONS);
+    const gy = new THREE.GridHelper(1, GRID_DIVISIONS, color, color);
     gy.position.setY(-0.5 + i * SQUARE);
     scene.add(gy);
 
+    lattice.push(gy);
+
     // Stacked along X
-    const gx = new THREE.GridHelper(1, GRID_DIVISIONS);
+    const gx = new THREE.GridHelper(1, GRID_DIVISIONS, color, color);
     gx.rotation.set(0, 0, Math.PI / 2);
     gx.position.setX(-0.5 + i * SQUARE);
     scene.add(gx);
+
+    lattice.push(gx);
   }
 }
 
@@ -67,7 +73,7 @@ function spawn(template, material, type, color, x, y, z, scene, bucket, rotY = 0
 export let pieces = { light: [], dark: [] };
 
 export async function generateBoard(scene) {
-  addLattice(scene);
+  addLattice(scene, new THREE.Color(0x555555));
 
   const loader = new OBJLoader();
   const types = ['pawn', ...Object.keys(BACK_RANK)];
