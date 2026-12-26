@@ -133,6 +133,8 @@ window.addEventListener("pointerdown", (e) => {
 });
 
 window.addEventListener("pointerup", (e) => {
+  if (isMenu) return;
+  
   if (Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y) > 5) return;
 
   mouse.x = (e.clientX / innerWidth) * 2 - 1;

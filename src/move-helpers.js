@@ -163,7 +163,7 @@ export function generatePawnHelpers(scene, pawn) {
 
   let location = {
     x: position.x,
-    y: position.y,
+    y: position.y + 0.01,
     z: position.z + ( dir * 2 / 8 ),
   }
   placeHelper(scene, location, new THREE.Color(0x00ff00));
