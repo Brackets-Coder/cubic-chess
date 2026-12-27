@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { controls, setGameMode } from './main.js';
+import { scene, logo, controls, setGameMode } from './main.js';
 
 export let isMenu = true;
 
@@ -19,6 +19,8 @@ function playLocal() {
   document.getElementById('menu-container').style.display = 'none';
   setGameMode('local');
   isMenu = false;
+
+  scene.remove(logo);
 
   setControls();
 }

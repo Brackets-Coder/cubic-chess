@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateBoard, lattice, addLattice } from './generate-board.js';
+import { OBJLoader }  from 'three/addons/loaders/OBJLoader.js';
 import * as MoveHelpers from './move-helpers.js';
 import { isMenu } from './menu.js';
 
@@ -23,7 +24,7 @@ let dimGrid = false;
 
 let playerSideLight = true;
 
-const scene = new THREE.Scene();
+export const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera( 90, window.innerWidth / window.innerHeight, 0.001, 1000 );
 
 scene.background = new THREE.Color(0x222222)
@@ -46,6 +47,20 @@ ambient.intensity = 1;
 scene.add(ambient);
 
 const { piecesLight, piecesDark } = await generateBoard(scene);
+
+//* Menu Logo
+
+const loader = new OBJLoader();
+export const logo = await loader.loadAsync('resources/meshes/logo.obj');
+logo.traverse((child) => {
+  if (child.isMesh) {
+    child.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff), depthWrite: false, depthTest: false, lights: false });
+  }
+});
+logo.renderOrder = 999;
+logo.scale.set(0.25, 0.25, 0.25);
+logo.position.setY(1/3);
+scene.add(logo);
 
 //* Controls
 
@@ -165,7 +180,13 @@ window.addEventListener("pointerup", (e) => {
     if (selected.userData.type == "pawn") {
       selected.userData.hasMoved = true;
       
-      // TODO: Handle promotion
+      //* Handle pawn promotion if it reached the other side.
+      const dir = selected.userData.color == 'light' ? 1 : -1;
+
+      if (selected.position.z * dir == 0.5 - 1/16) {
+        // TODO: Pawn Promotion
+        console.log("PROMOTED");
+      }
     }
 
     //* In local gamemode, change the player side for turns.
@@ -204,6 +225,15 @@ function animate() {
     if (hoveredHelper) hoveredHelper.material.opacity = 0.25;
     if (hit) hit.material.opacity = 1;
     hoveredHelper = hit;
+  }
+
+  if (isMenu && logo) {
+    logo.lookAt(camera.position);
+    logo.rotateX(Math.PI / 2);
+
+    logo.rotateX(Math.sin(Date.now() / 1000) * 0.1);
+    logo.rotateY(Math.sin(Date.now() / 1000 + 2000) * 0.025);
+    logo.rotateZ(Math.sin(Date.now() / 1000 + 1000) * 0.01);
   }
 
   controls.update();
