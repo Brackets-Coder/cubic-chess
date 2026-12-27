@@ -11,10 +11,12 @@ import { isMenu } from './menu.js';
  * Available game modes:
  * local: two-person game on the same device.
  * local-bot: person vs. computer. Currently unavailable.
- * peer: P2P online.
+ * online: P2P online.
  */
 
 let GAME_MODE = 'dev';
+
+// TODO: when game mode is 'online', wait until player joins before enabling piece movement.
 
 export function setGameMode(mode) {
   GAME_MODE = mode;
@@ -54,7 +56,7 @@ const loader = new OBJLoader();
 export const logo = await loader.loadAsync('resources/meshes/logo.obj');
 logo.traverse((child) => {
   if (child.isMesh) {
-    child.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff), depthWrite: false, depthTest: false, lights: false });
+    child.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff), depthWrite: false, depthTest: false });
   }
 });
 logo.renderOrder = 999;

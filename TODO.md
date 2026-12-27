@@ -1,3 +1,5 @@
-- [ ] Add single-move undo
-- [ ] Add check/checkmate detection
+- [ ] Add single-move undo for local games
+- [ ] Add check/checkmate detection (Priority)
 - [ ] Add pawn promotion
+- [ ] Potentially add a four-player gamemode modifier
+- [ ] Make a better knight model
