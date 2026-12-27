@@ -53,7 +53,7 @@ export function joinOnline() {
 }
 
 function joinGameManually() {
-  const joinId = document.getElementById('join-code-input').value.trim();
+  let joinId = document.getElementById('join-code-input').value.trim();
   if (joinId.startsWith('http')) joinId = new URL(joinId).searchParams.get('join').trim();
 
   if (joinId) {
