@@ -4,11 +4,11 @@ import { initOnline, joinOnline } from './connection-manager.js';
 
 export let isMenu = true;
 
-function setControls() {
+function setControls(side) {
   controls.autoRotate = false;
   controls.enableRotate = true;
   controls.enableDamping = true;
-  controls.object.position.set(0, 0.25, -1.25);
+  controls.object.position.set(0, 0.25, -1.25 * side);
 }
 
 function playMenu() {
@@ -23,7 +23,7 @@ function playLocal() {
 
   scene.remove(logo);
 
-  setControls();
+  setControls(1);
 }
 
 function playBack() {
@@ -44,7 +44,7 @@ function createPrivateMatch() {
 
   document.getElementById("online-status-message").style.display = 'block';
 
-  setControls();
+  setControls(1);
 }
 
 document.getElementById('play-button').addEventListener('click', playMenu);
@@ -62,7 +62,7 @@ document.getElementById('join-code').addEventListener('click', () => {
   
   joinOnline();
 
-  setControls();
+  setControls(-1);
 });
 
 export function joinFromURL() {
@@ -79,6 +79,6 @@ export function joinFromURL() {
 
     joinOnline();
 
-    setControls();
+    setControls(-1);
   }
 }
