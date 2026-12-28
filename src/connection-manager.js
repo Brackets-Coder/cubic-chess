@@ -39,10 +39,10 @@ export function initOnline() {
     //* The host manages the connection.
     peer.on('connection', c => {
       conn = c;
-      active_players = 2;
 
       conn.on('open', () => {
         document.getElementById('online-status-message').innerHTML = 'Opponent Joined! Your turn.';
+        active_players = 2;
       
         conn.on('data', (data) => {
           const event = new CustomEvent('recieveddata', { detail: data });
@@ -60,6 +60,7 @@ function makeConnection(peer, id) {
 
   if (conn) {
     conn.on('open', () => {
+      active_players = 2;
       setPlayerSideLight(false);
 
       conn.on('data', (data) => {
