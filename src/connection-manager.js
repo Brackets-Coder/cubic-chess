@@ -1,6 +1,22 @@
 import { Peer } from 'peerjs';
+import { setPlayerSideLight } from './main.js';
 
 let peer, conn;
+
+export function constructData(pieceID, {x, y, z}) {
+  //* Make a structure that tells the opponent's turn.
+
+  const data = {
+    pieceID: pieceID,
+    position: {
+      x: x,
+      y: y,
+      z: z,
+    }
+  }
+
+  return data;
+}
 
 export function initOnline() {
   peer = new Peer();
@@ -9,6 +25,9 @@ export function initOnline() {
     const url = new URL(window.location.href);
     url.searchParams.set('join', id);
 
+    //* Host always starts first.
+    setPlayerSideLight(true);
+
     document.getElementById('invite-code').value = url.toString();
 
     document.getElementById('invite-modal').showModal();
@@ -16,6 +35,15 @@ export function initOnline() {
     //* The host manages the connection.
     peer.on('connection', c => {
       conn = c;
+
+      conn.on('open', () => {
+        document.getElementById('online-status-message').innerHTML = 'Opponent Joined! Your turn.';
+      
+        conn.on('data', (data) => {
+          const event = new CustomEvent('recieveddata', { detail: data });
+          window.dispatchEvent(event);
+        });
+      });
     });
 
   });
@@ -24,6 +52,17 @@ export function initOnline() {
 
 function makeConnection(peer, id) {
   conn = peer.connect(id);
+
+  if (conn) {
+    conn.on('open', () => {
+      setPlayerSideLight(false);
+
+      conn.on('data', (data) => {
+        const event = new CustomEvent('recieveddata', { detail: data });
+        window.dispatchEvent(event);
+      });
+    });
+  }
 }
 
 export function joinOnline() {
@@ -78,6 +117,7 @@ async function copyInviteCode() {
 }
 
 export function sendData(data) {
+  console.log("sent: ", data);
   if (conn?.open) conn.send(data);
 }
 

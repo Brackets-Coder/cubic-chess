@@ -3,7 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateBoard, lattice, addLattice } from './generate-board.js';
 import { OBJLoader }  from 'three/addons/loaders/OBJLoader.js';
 import * as MoveHelpers from './move-helpers.js';
-import { isMenu } from './menu.js';
+import { isMenu, joinFromURL } from './menu.js';
+import { constructData, sendData } from './connection-manager.js';
 
 //* Setup
 
@@ -25,6 +26,10 @@ export function setGameMode(mode) {
 let dimGrid = false;
 
 let playerSideLight = true;
+
+export function setPlayerSideLight(bool) {
+  playerSideLight = bool;
+}
 
 export const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera( 90, window.innerWidth / window.innerHeight, 0.001, 1000 );
@@ -194,6 +199,8 @@ window.addEventListener("pointerup", (e) => {
     //* In local gamemode, change the player side for turns.
     if (GAME_MODE == 'local') playerSideLight = !playerSideLight; 
 
+    if (GAME_MODE == 'online') sendData(constructData(selected.userData.id, target));
+
     toggleSelected(selected);
     return;
   }
@@ -216,6 +223,12 @@ window.addEventListener("pointerup", (e) => {
   }
 });
 
+window.addEventListener('recieveddata', ({ detail }) => {
+  console.log("recieved: ", detail);
+  const pieces = playerSideLight ? piecesDark : piecesLight;
+  pieces.find(p => p.userData.id == detail.pieceID)?.position.copy(detail.position);
+});
+
 renderer.setAnimationLoop( animate );
 
 function animate() {
@@ -234,10 +247,14 @@ function animate() {
     logo.rotateX(Math.PI / 2);
 
     logo.rotateX(Math.sin(Date.now() / 1000) * 0.1);
-    logo.rotateY(Math.sin(Date.now() / 1000 + 2000) * 0.025);
+    logo.rotateY(Math.sin(Date.now() / 1000 + 2000) * 0.01);
     logo.rotateZ(Math.sin(Date.now() / 1000 + 1000) * 0.01);
   }
 
   controls.update();
   renderer.render(scene, camera);
 }
+
+//* Check if there is a join link
+
+joinFromURL();

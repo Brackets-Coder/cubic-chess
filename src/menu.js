@@ -42,21 +42,43 @@ function createPrivateMatch() {
 
   // TODO: show "waiting for player" message
 
+  document.getElementById("online-status-message").style.display = 'block';
+
   setControls();
 }
 
 document.getElementById('play-button').addEventListener('click', playMenu);
 document.getElementById('play-local').addEventListener('click', playLocal);
 document.getElementById('play-back').addEventListener('click', playBack);
+
 document.getElementById('create-private').addEventListener('click', createPrivateMatch);
-document.getElementById('join-code').addEventListener('click', joinOnline);
+document.getElementById('join-code').addEventListener('click', () => {
+  
+  document.getElementById('menu-container').style.display = 'none';
+  setGameMode('online');
+  isMenu = false;
 
-
-// if there are valid URL parameters, attempt to join
-
-const url = new URLSearchParams(window.location.search);
-const joinId = url.get('join');
-
-if (joinId) {
+  scene.remove(logo);
+  
   joinOnline();
+
+  setControls();
+});
+
+export function joinFromURL() {
+  const url = new URLSearchParams(window.location.search);
+  const joinId = url.get('join');
+
+  if (joinId) {
+
+    document.getElementById('menu-container').style.display = 'none';
+    setGameMode('online');
+    isMenu = false;
+
+    scene.remove(logo);
+
+    joinOnline();
+
+    setControls();
+  }
 }
