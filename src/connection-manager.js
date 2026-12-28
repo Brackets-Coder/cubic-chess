@@ -3,7 +3,7 @@ import { setPlayerSideLight } from './main.js';
 
 let peer, conn;
 
-export function constructData(pieceID, {x, y, z}) {
+export function constructData(pieceID, {x, y, z}, capturedID) {
   //* Make a structure that tells the opponent's turn.
 
   const data = {
@@ -12,7 +12,8 @@ export function constructData(pieceID, {x, y, z}) {
       x: x,
       y: y,
       z: z,
-    }
+    },
+    captured: capturedID
   }
 
   return data;

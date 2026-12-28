@@ -170,8 +170,9 @@ window.addEventListener("pointerup", (e) => {
     const target = hit.getWorldPosition(new THREE.Vector3());
     
     // Capture the piece before moving the turn to prevent piece overlap.
+    let captured;
     if (MoveHelpers.isPieceAt(target)) {
-      const captured = MoveHelpers.getPieceAt(target);
+      captured = MoveHelpers.getPieceAt(target);
 
       if (captured) {
         captured.parent.remove(captured);
@@ -199,7 +200,7 @@ window.addEventListener("pointerup", (e) => {
     //* In local gamemode, change the player side for turns.
     if (GAME_MODE == 'local') playerSideLight = !playerSideLight; 
 
-    if (GAME_MODE == 'online') sendData(constructData(selected.userData.id, target));
+    if (GAME_MODE == 'online') sendData(constructData(selected.userData.id, target, captured?.userData.id));
 
     toggleSelected(selected);
     return;
@@ -227,6 +228,17 @@ window.addEventListener('recieveddata', ({ detail }) => {
   console.log("recieved: ", detail);
   const pieces = playerSideLight ? piecesDark : piecesLight;
   pieces.find(p => p.userData.id == detail.pieceID)?.position.copy(detail.position);
+
+  if (detail.captured) {
+    const pieces = playerSideLight ? piecesLight : piecesDark;
+    const index = pieces.findIndex(p => p.userData.id == detail.captured);
+
+    if (index != -1) {
+      pieces[index].removeFromParent();
+      pieces.splice(index, 1);
+    }
+  }
+  
 });
 
 renderer.setAnimationLoop( animate );
