@@ -2,6 +2,8 @@ import { Peer } from 'peerjs';
 import { setPlayerSideLight } from './main.js';
 
 let peer, conn;
+export let player_count = 2;
+export let active_players = 0;
 
 export function constructData(pieceID, {x, y, z}, capturedID) {
   //* Make a structure that tells the opponent's turn.
@@ -23,6 +25,7 @@ export function initOnline() {
   peer = new Peer();
 
   peer.on('open', id => {
+    active_players = 1;
     const url = new URL(window.location.href);
     url.searchParams.set('join', id);
 
@@ -36,6 +39,7 @@ export function initOnline() {
     //* The host manages the connection.
     peer.on('connection', c => {
       conn = c;
+      active_players = 2;
 
       conn.on('open', () => {
         document.getElementById('online-status-message').innerHTML = 'Opponent Joined! Your turn.';

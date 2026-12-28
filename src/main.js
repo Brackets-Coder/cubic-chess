@@ -4,7 +4,7 @@ import { generateBoard, lattice, addLattice } from './generate-board.js';
 import { OBJLoader }  from 'three/addons/loaders/OBJLoader.js';
 import * as MoveHelpers from './move-helpers.js';
 import { isMenu, joinFromURL } from './menu.js';
-import { constructData, sendData } from './connection-manager.js';
+import { active_players, constructData, player_count, sendData } from './connection-manager.js';
 
 //* Setup
 
@@ -148,8 +148,6 @@ window.addEventListener("pointermove", (e) => {
 });
 
 window.addEventListener("pointerdown", (e) => {
-  controls.autoRotate = isMenu;
-
   pointerDown.x = e.clientX;
   pointerDown.y = e.clientY;
 });
@@ -206,7 +204,9 @@ window.addEventListener("pointerup", (e) => {
     return;
   }
 
-  // Check to see if a piece was clicked.
+  // Check to see if a piece was clicked. 
+  // In online mode, only allow piece selection when all players are active.
+  if (GAME_MODE == 'online' && (active_players != player_count)) return;
 
   raycaster.setFromCamera(mouse, camera);
   hit = raycaster.intersectObjects(playerSideLight ? piecesLight : piecesDark, false)[0]?.object ?? null;
