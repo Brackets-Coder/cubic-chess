@@ -72,13 +72,14 @@ function spawn(template, id, material, type, color, x, y, z, scene, bucket, rotY
 }
 
 export let pieces = { light: [], dark: [] };
+export let models = [];
 
 export async function generateBoard(scene) {
   addLattice(scene, new THREE.Color(0x555555));
 
   const loader = new OBJLoader();
   const types = ['pawn', ...Object.keys(BACK_RANK)];
-  const models = Object.fromEntries(
+  models = Object.fromEntries(
     await Promise.all(
       types.map(async (t) => [t, await loader.loadAsync(`resources/meshes/${t}.obj`)])
     )

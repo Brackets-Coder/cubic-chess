@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { generateBoard, lattice, addLattice } from './generate-board.js';
+import { generateBoard, lattice, addLattice, pieces } from './generate-board.js';
 import { OBJLoader }  from 'three/addons/loaders/OBJLoader.js';
 import * as MoveHelpers from './move-helpers.js';
 import { isMenu, joinFromURL } from './menu.js';
@@ -16,6 +16,7 @@ import { active_players, constructData, player_count, sendData } from './connect
  */
 
 let GAME_MODE = 'dev';
+window.GAME_MODE = GAME_MODE;
 
 // TODO: when game mode is 'online', wait until player joins before enabling piece movement.
 
@@ -128,6 +129,36 @@ function toggleSelected(mesh) {
   MoveHelpers[helperFunctions[selected.userData.type]](scene, selected);
 }
 
+function promotePawn(pawn) {
+  const modal = document.getElementById('promote-pawn-modal');
+  modal.showModal();
+
+  document.getElementsByName('promote-pawn-button').forEach(button => {
+    button.onclick = async () => {
+      modal.close();
+
+      const type = button.id.split('promote-pawn-')[1];
+      const { color, id, orgMat } = pawn.userData;
+      const piece = await new OBJLoader().loadAsync(`resources/meshes/${type}.obj`);
+
+      pawn.getWorldPosition(piece.position);
+      if (type === 'bishop' && color === 'light') piece.rotation.y = Math.PI;
+
+      pawn.removeFromParent();
+      pieces[color].splice(pieces[color].indexOf(pawn), 1);
+
+      piece.traverse(child => {
+        if (!child.isMesh) return;
+        child.material = orgMat;
+        child.userData = { orgMat, type, color, id };
+        pieces[color].push(child);
+      });
+
+      scene.add(piece);
+    };
+  });
+}
+
 let pointerDown = {x: 0, y: 0};
 
 window.addEventListener("keyup", (e) => {
@@ -183,15 +214,15 @@ window.addEventListener("pointerup", (e) => {
     selected.position.copy(target);
     selected.position.y -= 0.01;
 
-    if (selected.userData.type == "pawn") {
+    if (selected.userData.type == 'pawn') {
       selected.userData.hasMoved = true;
       
       //* Handle pawn promotion if it reached the other side.
       const dir = selected.userData.color == 'light' ? 1 : -1;
+      const z = selected.getWorldPosition(new THREE.Vector3()).z;
 
-      if (selected.position.z * dir == 0.5 - 1/16) {
-        // TODO: Pawn Promotion
-        console.log("PROMOTED");
+      if (Math.abs(z * dir - 0.45) < 1/16) {
+        promotePawn(selected);
       }
     }
 
